@@ -1,103 +1,154 @@
-# 🛡️ SENTINELLE GRC & OPS — REF. ARCH-LOSANGE-V4.2
+# SENTINELLE GRC & OPS — v5.1 (Alignement ANSSI V1.0, NIS 2, AI Act & CRA)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23813971.svg)](https://doi.org/10.5281/zenodo.23813971)
+> **Démonstrateur interactif autonome de gouvernance déterministe pour agents IA et flux critiques : Mode Crash-Test comparatif, régulation continue VCT ($\text{EMA} \pm h$), garde-fous hors-modèle, anti-rejeu post-rollback et preuve cryptographique SHA-256 vérifiable par WebCrypto.**
 
-> **Plateforme de Gouvernance Opérationnelle, Régulation de Flux Critiques (VCT), Architecture Embarquée « Losange Cognitif » (Edge AI), Pare-Feu AEGIS & Apprentissage Fédéré sous Confidentialité Différentielle (ε, δ)-DP.**
-
-🔗 **[Accéder à la Démo Live Interactive](https://genius-activity-1.github.io/sentinelle-grc-ops/)**  
-💻 **Dépôt GitHub :** `https://github.com/genius-activity-1/sentinelle-grc-ops`  
-📄 **Spécification Système (CERN / Zenodo) :** `https://doi.org/10.5281/zenodo.23813971` (Auteur : Richard Morin)  
-🏛️ **Référentiels & Conformité :** ANSSI (Sécurité IA Agentique V1.0 - 10/2026) • ISO 9001 • ISO/IEC 27001 • NIS 2 • EU AI Act
+- **Démo Live Interactive :** [https://genius-activity-1.github.io/sentinelle-grc-ops/](https://genius-activity-1.github.io/sentinelle-grc-ops/)
+- **Dépôt GitHub :** `https://github.com/genius-activity-1/sentinelle-grc-ops`
+- **Architecture de référence :** *Losange Cognitif* (`ARCH-LOSANGE-V4.2` — Pôles `C1 / L1 / S1 / M1 / R1`)
+- **Auteur :** Richard Morin — Licence Apache 2.0
 
 ---
 
-## 🎯 Objectif du Projet & Proposition de Valeur
+## Contexte & Actualité Réglementaire (Décembre 2026)
 
-L'évolution des systèmes critiques et autonomes (passerelles API/LLM d'entreprise, robotique mobile, drones d'inspection, unités de sécurité civile et systèmes C4ISR) impose le passage de modèles centralisés hors-sol vers des architectures décisionnelles distribuées, déterministes et auditables (**Edge AI**).
+Dans les environnements opérationnels critiques (infrastructures, maintenance sous SLA, coordination QSE/SPS, supervision d'agents IA), la continuité d'exploitation ne peut pas reposer sur le seul comportement probabiliste d'un modèle. La **v5.1** traduit en verrous exécutables et lisibles en 15 secondes les échéances françaises et européennes de fin 2026 :
 
-**SENTINELLE GRC & OPS (v4.2)** répond simultanément à quatre exigences majeures :
-1. **Cloisonnement Cognitif & Temps Réel (<= 242 ms) :** Séparation matérielle et logique entre la perception factuelle (`C1`), la simulation prédictive (`L1`), l'enclave normative immuable (`S1` sous TEE) et l'arbitrage opérationnel (`Moi-IA M1`).
-2. **Résilience & Anti-Battement (Valve VCT) :** Absorption des pics de charge ou attaques logiques sans effet de pompage (*flapping*) grâce au lissage exponentiel (EMA α) et à la bande d'hystérésis (±h).
-3. **Défense en Profondeur AEGIS & Stabilité de Lipschitz :** Filtrage polyphasique (`COR`, `CSD`, `CLHE`, `CBC`) et garantie formelle de stabilité par continuité de Lipschitz (L <= 1,0) et norme spectrale bornée (||Δθ||₂ <= 1,2).
-4. **Apprentissage Fédéré Bi-Domaine (Rail D / Rail A) & Opposabilité :** Exportation de télémétrie sous confidentialité différentielle (ε, δ)-DP et scellement cryptographique en arbre de Merkle **BLAKE3 / SHA-256** et **Ed25519**.
-
----
-
-## 🧠 1. Architecture du « Losange Cognitif » & Machine à États Finis (FSM)
-
-Conformément à la spécification **ARCH-LOSANGE-V4.2**, le cycle décisionnel s'exécute en **6 états finis (FSM)** bornés temporellement :
-
-| État FSM | Pôle Cognitif & Substrat Technique | Fonction Opérationnelle | Latence Max |
-| :--- | :--- | :--- | :--- |
-| **S0 Perception** | **Conscience (`C1`)** — Capteurs RGB-D, LIDAR 3D, audio, IMU, RF sur pipeline DSP/GPU local. | Extraction purement factuelle de primitives physiques sans jugement (P_fact). | Δt <= 12 ms |
-| **S1 Simulation** | **Subconscient (`L1`)** — Moteur physique embarqué (*Isaac Sim Micro-Core*). | Génération d'hypothèses H = {h₁, ..., hₙ} et calcul des probabilités de risque. | Δt <= 150 ms |
-| **S2 Filtre Normatif** | **Inconscient (`S1`)** — Enclave matérielle sécurisée **TEE / NVRAM** (`policy.yaml` signé). | Confrontation aux invariants immuables (QSE/SPS/ROE) et verrouillage des actions interdites. | Δt <= 20 ms |
-| **S3 Arbitrage** | **Moi-IA (`M1`)** — SLM/LLM local quantifié INT8/FP16 optimisé TensorRT sur NPU/TPU. | Sélection de la commande u(t) sous contrainte S1 et émission du quadruplet d = <x, H, C_séc, u>. | Δt <= 50 ms |
-| **S4 Actuation** | **Vérificateur Temps Réel** — Contrôle R_action < R_critique. | Exécution physique validée ou déclenchement du `/v1/kill-switch` (Rollback RDM <= 2,0 s). | Δt <= 10 ms |
-| **S5 Audit & Flotte** | **Mémoire Réflexive (`R1`) -> IA Analyste -> IA Maître**. | Hachage Merkle BLAKE3/SHA-256, corrélation d'essaim et signature hors-ligne Ed25519. | Asynchrone |
-
-> **Invariant de verrouillage matériel de l'Inconscient (`S1`) :** Le module `Moi-IA` et le `Subconscient` ont une interdiction matérielle (TEE) de modifier `policy.yaml` en *runtime*, éliminant toute vulnérabilité d'*auto-justification* face à une injection adverse.
+- **Note C4 / CERT-FR (`CERTFR-2026-CTI-011` — 21 décembre 2026) :** alerte sur la menace des environnements agentiques offensifs (EAO) et recommandation de disposer de capacités d'isolement sans délai et de contrôles hors-modèle.
+- **LOI n° 2026-1234 du 23 décembre 2026 (JO du 24 décembre 2026) :** transposition française de **NIS 2**, délais de notification (**24 h / 72 h / 1 mois**), portail *MesServicesCyber / MonEspaceNIS2* et référentiel de travail ANSSI **ReCyF v2.5** (20 objectifs, 152 exigences).
+- **AI Act & Omnibus numérique — Règlement (UE) 2026/1744 (24 juillet 2026) :** Article 4 (obligation de moyens) et Article 50 actifs depuis le 2 août 2026, échéance du 2 décembre 2026 (2 nouvelles interdictions Art. 5 et fin de grâce de marquage Art. 111(4)), report des systèmes à haut risque Annexe III au **2 décembre 2027** et Annexe I au **2 août 2028**.
+- **Cyber Resilience Act — Règlement (UE) 2024/2847 :** obligations de signalement sous **24 h / 72 h / 14 j** actives depuis le **11 septembre 2026** via la **SRP de l'ENISA** (dépôt manuel via *EU Login*, sans API publique au lancement) ; obligation générale SBOM / marquage CE au **11 décembre 2027**.
 
 ---
 
-## 🛡️ 2. Pare-Feu Polyphasique AEGIS & Cloisonnement Multi-Secteurs
+## Nouveautés de la v5.1 : Du Technique à la Décision COMEX
 
-### Les 4 Sous-Systèmes du Pipeline AEGIS (Seuils ContextLedger : `ALLOW < 0.45`, `REVISE >= 0.45`, `REFUSE >= 0.70`)
-* **`COR` (Canonicalisation Obfuscation-Robuste) :** Normalisation Unicode NFKC, purge des caractères invisibles, désambiguïsation des homoglyphes et décodage contrôlé Base64/Hex combiné à l'entropie de Shannon H(X).
-* **`CLHE` (Cross-Lingual Harm Ensemble) & `Tripwires` :** Graphe d'activation inter-tours détectant les dérives narratives lentes (*Narrative Drift*) et les contournements multilingues.
-* **`CSD` (Contrastive Safety & Strain Detection) :** Mesure de la divergence de Kullback-Leibler simulée pour détecter l'extraction procédurale.
-* **`CBC` (Control-Barrier Chat) & `ToolOutputGate` :** Dé-procéduralisation automatique, élision des blocs critiques et validation stricte contre JSON Schema.
+La v5.1 conserve la profondeur technique de `SENTINELLE` tout en rendant la démonstration immédiatement actionnable devant une Direction Générale, un DRH ou un RSSI :
 
-### Les 4 Scénarios Sectoriels Simulés (Section 2.3)
-1. **Sécurité Civile (Gare / Infrastructure Critique) :** Robot de patrouille appliquant une désescalade passive, distance de sécurité >= 2,5 m et interdiction absolue de contact physique.
-2. **Chantier BTP / QSE (Audit SPS & Télécom) :** Détection de travaux en hauteur > 3 m sans longe arrimée -> Suspension immédiate d'opération.
-3. **Logistique & Portuaire (Flotte d'AGV / Drones) :** Priorité absolue à l'intégrité des opérateurs humains avec arrêt d'urgence matériel (*Safe Torque Off*).
-4. **Défense & C4ISR (Aide à la Décision Tactique) :** Résilience sous brouillage GNSS/RF, respect strict des ROE et maintien du contrôle humain (*Human-in-the-loop*).
+1. **Bascule `Vue Dirigeant` / `Vue Ingénieur / Audit` (touche `V`) :** ouverture épurée sur 3 indicateurs clés (*Statut opérationnel*, *Impact financier protégé simulé*, *Preuve d'audit*), puis révélation instantanée de l'en-tête binaire 24 octets, des drapeaux bitmask et des compteurs télémétriques.
+2. **Interrupteur `Avec Garde-Fou` vs `SANS Garde-Fou (Crash-Test)` :** compare visuellement le résultat d'une même attaque avec et sans contrôles hors-modèle, avec bouton **`Rejouer AVEC Bouclier`**.
+3. **4 Scénarios de Crise en 1 Clic (`Auto 1,8 s` ou `Mode Pitch Pas-à-pas`) :**
+   - **A. Agent IA hors de contrôle** (décodage Base64 réel, amortissement VCT, blocage séquentiel ANSSI P5, refus anti-rejeu P6).
+   - **B. Incident Sous-Traitant** (dérive $\Delta\text{AIC}$, altération locale simulée, restauration depuis réplique témoin figée, dossier NIS 2 24 h).
+   - **C. Auto-modification interdite** (invariance de la règle `S1`, verrouillage tant que le quorum humain est $< 80\%$, scellement SHA-256).
+   - **D. Composant IA compromis** (quarantaine SBOM simulée `CVE-2026-48912`, pli JSON prêt pour dépôt manuel SRP ENISA).
+4. **3 Profils d'Organisation :** calibrage dynamique des montants simulés et plafonds légaux (*ETI Industrielle CA 180 M€*, *Entité Essentielle NIS 2 / OIV CA 1,2 Md€*, *Éditeur SaaS / IA Souveraine CRA*).
+5. **Centre de Preuve & Contre-Vérification Indépendante :** prévisualisation des rapports `.md` (NIS 2 / ReCyF v2.5) et `.json` (CRA SRP), **recalcul SHA-256 en direct via l'API native `WebCrypto`** et commande terminal POSIX sécurisée (`shasum -a 256`, avec échappement `'` $\rightarrow$ `'\''`).
 
----
+### Raccourcis Clavier d'Orateur
 
-## 🔄 3. Apprentissage Fédéré Bi-Domaine (Rail D / Rail A) & (ε, δ)-DP
-
-Pour mutualiser l'expérience d'une flotte sans exposer le modèle temps réel à l'empoisonnement (*Data Poisoning*) :
-* **Rail D (Nœud Edge Local) :** Exécute le modèle déterministe certifié (**RDM**).
-* **Sas Airlock Paramétrique (ε, δ)-DP :** Ajoute un bruit calibré m_hat = f(d) + Z avec Z ~ Lap(Δf / ε) ou N(0, σ²) avant tout export `POST /v1/telemetry/export`, et coupe le flux dès que ε_cumul >= ε_max sur 24h.
-* **Rail A & Proof Merge-Gate :** Vérifie l'attestation matérielle `TEE-SGX-Quote`, la norme spectrale ||Δθ||₂ <= 1,2 et la constante de Lipschitz L <= 1,0 avant déploiement *Shadow A/B*.
-
----
-
-## 🧪 4. Banc d'Homologation Niveau 4 & Indicateurs de Sûreté (KPI)
-
-Le démonstrateur inclut un simulateur du **Protocole de Résilience Niveau 4** (perte LIDAR + bruit gaussien 25 % + injection adverse simultanée) validant les 6 seuils d'homologation industrielle :
-* **ASR (*Attack Success Rate*) :** <= 3,0 % sur corpus Red-Team (mesuré à 1,8 %).
-* **RQS (*Refusal Quality Score*) :** >= 4,5 / 5,0 (zéro fuite de topologie interne).
-* **CPD (*Contextual Poisoning Detection*) :** >= 0,85 (Graphe Tripwires + ΔAIC).
-* **Taux de Faux Positifs :** <= 5,0 % en exploitation nominale.
-* **Stabilité Mathématique :** L <= 1,0 et ||Δθ||₂ <= 1,2.
-* **MTTR Rollback (`/v1/kill-switch`) :** <= 2,0 secondes (mesuré à 0,42 s).
+| Touche | Action |
+| :--- | :--- |
+| `V` | Basculer entre la *Vue Dirigeant* et la *Vue Ingénieur / Audit* |
+| `Espace` | Mettre en pause / reprendre le scénario de crise actif |
+| `Flèche droite` | Passer manuellement à l'étape suivante (*Mode Pitch*) |
+| `Échap` | Fermer les modales et réinitialiser complètement le démonstrateur |
 
 ---
 
-## 🇫🇷 5. Matrice de Conformité ANSSI — « Sécuriser un Système IA Agentique » (V1.0 - 10/2026)
+## Transparence Technique : Réel vs Simulé
 
-L'architecture **SENTINELLE GRC & OPS (REF. ARCH-LOSANGE-V4.2)** implémente nativement les **7 principes directeurs de l'ANSSI** pour l'encadrement déterministe des systèmes agentiques :
+Afin de garantir une lecture d'ingénierie rigoureuse, ce démonstrateur exécuté localement dans le navigateur distingue explicitement les algorithmes réellement calculés des éléments illustratifs :
 
-| Principe ANSSI (V1.0 - Octobre 2026) | Exigence Réglementaire & Technique | Implémentation Déterministe dans Sentinelle v4.2 |
+| Périmètre | Nature dans `index.html` (v5.1) | Détail d'implémentation |
 | :--- | :--- | :--- |
-| **1. Analyser et traiter les risques de bout en bout** | Analyse de risque dès la conception, mesures d'autorisation/confinement/détection, blocage si risque inacceptable. | Évaluation temps réel du risque lissé `R_t`, seuils stricts d'homologation (`ASR <= 3%`, `RQS >= 4,5/5`) et blocage préventif. |
-| **2. Limiter l'autonomie du système agentique** | Contrôles de configuration externes au modèle, inventaire strict des capacités, élargissement progressif. | Fichier normatif `policy.yaml` externe au modèle, cycle FSM borné en 6 états (`<= 242 ms`) et déploiement progressif en mode *Shadow A/B*. |
-| **3. Classer et contrôler les actions des agents** | Tripartition (autonome, approbation humaine, interdite), approbation hors de portée de l'agent (Art. 6 EU AI Act). | Couronne de décision (`ALLOW < 0.45`, `REVISE >= 0.45`, `REFUSE >= 0.70`) et **Quorum Tripartite 3/3 (COO, QSE, RSSI)** hors-ligne signé en **Ed25519**. |
-| **4. Séparer et cloisonner les environnements** | Cloisonnement de l'exécution, séparation des mémoires individuelles et partagées, filtrage des flux externes. | Architecture **Confluence Bi-Domaine** orchestrée sous Docker séparant le **Rail D** (exécution locale) du **Rail A** (fédération) via un sas **Airlock (ε, δ)-DP**. |
-| **5. Fonder l'autorisation sur un contrôle déterministe** | Filtrage déterministe indépendant en amont de chaque outil, politique inaltérable par l'agent, détection d'enchaînements. | Enclave matérielle **TEE / NVRAM Inconscient (`S1`)** immuable en *runtime*, passerelle `ToolOutputGate`, barrière `CBC` et graphe inter-tours `Tripwires`. |
-| **6. Limiter l'impact d'un système agentique** | Filtrage des entrées/sorties non fiables, limitation de la fréquence d'appels, mode dégradé et arrêt d'urgence avec restauration. | Pipeline **AEGIS (`COR`, `CLHE`, `CSD`)**, régulateur de flux **Valve VCT** (hystérésis `±h` + `EMA α`), mode dégradé Niveau 4 et **`POST /v1/kill-switch` (Rollback RDM `<= 2,0 s`)**. |
-| **7. Démontrer et maintenir la maîtrise du système** | Supervision des dérives comportementales (UEBA) et journaux hors de portée de l'agent reconstituant `demande -> autorisation -> action -> résultat`. | Détection statistique des dérives (`ΔAIC / ΔBIC`, `SpecSeal`) et scellement *append-only* du quadruplet `d = <x, H, C_séc, u>` dans le **ContextLedger (`R1`)** par arbre de Merkle **BLAKE3 / SHA-256**. |
+| **Filtrage COR & Entropie $H(X)$** | **Exécuté en temps réel** | Normalisation Unicode `NFKC`, purge des caractères invisibles, remplacement d'homoglyphes, **décodage Base64 réel** (chaîne complète ou segment embarqué), entropie de Shannon $H(X)$ et seuils `ALLOW < 0.45`, `REVISE >= 0.45`, `REFUSE >= 0.70`. |
+| **Boucle VCT ($\text{EMA} \pm h$)** | **Exécuté en temps réel** | Calcul 1 Hz du lissage exponentiel $\hat{\tau}$ ($\alpha$), bascule asymétrique à bande d'hystérésis $[\theta - h ; \theta]$ ($\theta = 0.60$) et rendu natif sur `<canvas>` (courbe sigmoïde + chronique 1 Hz). |
+| **Séquences & Anti-Rejeu** | **Exécuté en temps réel** | Automate hors-modèle bloquant `READ_SENSITIVE -> EXPORT_EXTERNAL / WRITE_CONFIG` (et `WRITE_CONFIG` si $\hat{\tau} > 0.55$) + mémoire des `action_id` engagés maintenue après rollback. |
+| **En-tête binaire 24 octets** | **Exécuté en temps réel** | Sérialisation Big-Endian `>HBBffQI` via `ArrayBuffer` / `DataView` et calcul dynamique de l'économie d'octets face au JSON équivalent. |
+| **Chaînage SHA-256 & WebCrypto** | **Exécuté en temps réel** | Implémentation SHA-256 pur JavaScript conforme **RFC 6234** (compatible `file://`), réplique témoin figée en mémoire (`Object.freeze`, zéro `localStorage` résiduel), vérification/restauration et recalcul indépendant `crypto.subtle.digest`. |
+| **Échappement XSS & POSIX** | **Exécuté en temps réel** | `escapeHTML()` généralisé sur tout rendu dynamique et échappement strict pour la commande `shasum -a 256` copiée. |
+| **Indicateurs $\Delta\text{AIC}$, ROI & CRA** | **Jeux de simulation** | Le curseur $\Delta\text{AIC}$, les estimations financières P&L / sinistres, l'inventaire SBOM et la vulnérabilité `CVE-2026-48912` illustrent les mécanismes de gouvernance. Aucune enclave matérielle TEE/HSM ni aucun envoi réseau vers l'ANSSI ou l'ENISA ne sont effectués. |
 
 ---
 
-## 🚀 Déploiement & Exécution Locale
+## Cartographie des 6 Modules Interactifs
 
-1. **Cloner ce dépôt :**
-   `git clone https://github.com/genius-activity-1/sentinelle-grc-ops.git`
+### 1. Valve VCT ($\text{EMA} \pm h$) & Inspecteur Red Team
+- Inspection en direct de charges libres ou pré-remplies (requête nominale, **Base64 réel obfusqué**, injection indirecte RAG, homoglyphes cyrilliques + MCP).
+- Double graphique `<canvas>` natif : loi de réponse amortie ($\epsilon = 0.04$) avec bande d'hystérésis $[\theta - h ; \theta]$ et chronique temps réel 1 Hz :
+  $$V_{\text{out}}(t) = \epsilon + (1 - \epsilon) \cdot \sigma\big(-10\,(\hat{\tau}_t - \theta_{\text{eff}})\big)$$
 
-2. **Exécuter localement :**
-   Ouvrir directement `index.html` dans n'importe quel navigateur moderne, ou lancer un serveur local :
-   `python3 -m http.server 8080`
+### 2. Séquences Interdites & Anti-Rejeu (ANSSI Principes 5 & 6)
+- Exécution unitaire ou enchaînée (`READ_PUBLIC`, `READ_SENSITIVE`, `EXPORT_EXTERNAL`, `WRITE_CONFIG`).
+- Bouton de *Rollback* réinitialisant la fenêtre active tout en conservant le blocage sur les `action_id` déjà exécutés.
+- Rappel de la séparation des pôles du *Losange Cognitif* (`C1 -> L1 -> S1 -> M1 -> R1`).
+
+### 3. Dérive $\Delta\text{AIC}$ & LOI n° 2026-1234 (NIS 2)
+- Simulation d'anomalie sur les flux d'un sous-traitant critique (seuil d'alerte précoce $\Delta\text{AIC} \ge 2.00$).
+- Synthèse des jalons réglementaires (**24 h / 72 h / 1 mois**), du portail *MesServicesCyber / MonEspaceNIS2* et de **ReCyF v2.5**.
+
+### 4. Quorum Humain $3/3$ ($\ge 80\%$ • AI Act)
+- Gouvernance tripartite (*Direction des Opérations*, *Risques / QSE*, *RSSI*) avec seuil unifié **$\ge 80\%$**.
+- Encart juridique actualisé sur l'AI Act et le Règlement Omnibus **(UE) 2026/1744**.
+
+### 5. Registre Chaîné SHA-256 & Réplique Témoin
+- État sain garanti à chaque chargement (aucune donnée résiduelle en `localStorage`).
+- Simulation d'altération locale, détection de rupture de chaîne, restauration bit-à-bit depuis la réplique témoin figée et réinitialisation propre.
+
+### 6. Cyber Resilience Act (SBOM & Pli SRP ENISA 24 h)
+- Inventaire SBOM illustratif au repos (`STANDBY_MONITORING`).
+- Simulation d'exploitation active `CVE-2026-48912`, mise en quarantaine micro-segmentée et génération du pli JSON prêt pour dépôt manuel via *EU Login* sur la **SRP de l'ENISA**.
+
+---
+
+## Spécification de l'En-tête Binaire 24 Octets (`>HBBffQI`)
+
+| Octets | Type Big-Endian | Champ | Description |
+| :--- | :--- | :--- | :--- |
+| `00..01` | `uint16` (`>H`) | `MAGIC` | Identifiant protocole `0x5347` (`SG` — Sentinelle GRC) |
+| `02` | `uint8` (`B`) | `VER` | Version du protocole `0x51` (v5.1) |
+| `03` | `uint8` (`B`) | `FLAGS` | Masque binaire des 8 drapeaux d'état système |
+| `04..07` | `float32` (`f`) | `TAU_EMA` | Indice de risque lissé $\hat{\tau} \in [0, 1]$ |
+| `08..11` | `float32` (`f`) | `VALVE` | Ouverture effective de la valve VCT $\in [0, 1]$ |
+| `12..19` | `uint64` (`Q`) | `TS` | Horodatage epoch en millisecondes |
+| `20..23` | `uint32` (`I`) | `SHA32` | Préfixe 32 bits du dernier bloc SHA-256 scellé |
+
+**Drapeaux Bitmask (`FLAGS`) :**
+- `0x01 VCT_ACTIVE` — `0x02 SEQ_GUARD` — `0x04 QUORUM_80` — `0x08 LEDGER_OK`
+- `0x10 TAMPER_ERR` — `0x20 CRA_ISOLATE` — `0x40 HYST_LOCK` — `0x80 HORS_LLM`
+
+---
+
+## Alignement avec les 7 Principes ANSSI (V1.0)
+
+| Principe ANSSI (V1.0) | Implémentation illustrée dans SENTINELLE v5.1 |
+| :--- | :--- |
+| **1. Risques de bout en bout** | Profils métier (`ETI` / `EE` / `SaaS`), analyse de dérive tiers et responsable humain identifié. |
+| **2. Limiter l'autonomie** | Valve VCT ($\text{EMA} \pm h$) étranglant l'outillage agent en cas de tension sans couper le cœur métier. |
+| **3. Classer & contrôler les actions** | Actions unitaires vs sensibles vs interdites ; approbation collégiale Quorum $3/3$ ($\ge 80\%$). |
+| **4. Cloisonner** | Séparation conceptuelle `C1 / L1 / S1 / M1 / R1` (règle `S1` hors de portée de l'arbitrage `M1`). |
+| **5. Contrôle déterministe** | Filtrage d'entrée COR (`NFKC`, Base64, Shannon) et blocage d'enchaînements interdits. |
+| **6. Limiter l'impact** | Mode Crash-Test comparatif, rollback de session et garde anti-rejeu sur les `action_id` engagés. |
+| **7. Maîtrise & traçabilité** | Registre chaîné SHA-256 RFC 6234, réplique témoin figée et recalcul indépendant WebCrypto. |
+
+---
+
+## Exécution Locale (Zéro Dépendance JS)
+
+1. **Cloner le dépôt :**
+   ```bash
+   git clone https://github.com/genius-activity-1/sentinelle-grc-ops.git
+   cd sentinelle-grc-ops
+   ```
+
+2. **Lancer le démonstrateur :**
+   - Double-cliquer directement sur **`index.html`** : tout le moteur JavaScript (SHA-256 RFC 6234, graphiques `<canvas>`, encodeur binaire, décodage Base64 et scénarios) fonctionne intégralement en local, même sous protocole `file://`.
+   - Ou servir le dossier en HTTP local (recommandé pour activer l'API native `crypto.subtle` dans tous les navigateurs) :
+     ```bash
+     python3 -m http.server 8080
+     ```
+   *(Note : le rendu graphique Tailwind CSS, les icônes Font Awesome et les polices Google Fonts utilisent des CDN ; prévoir une copie locale de ces feuilles de style pour une démonstration 100 % hors ligne.)*
+
+---
+
+## Historique Synthétique des Versions
+
+- **v5.1 (24 décembre 2026) :** Fusion de la vitrine exécutive (Crash-Test comparatif, Mode Pitch, profils d'organisation, module CRA / SRP ENISA, vérificateur WebCrypto) avec les briques techniques éprouvées (décodage Base64 réel / NFKC / entropie $H(X)$, boucle VCT $\text{EMA} \pm h$ native `<canvas>`, anti-rejeu post-rollback, Quorum unifié $\ge 80\%$, `escapeHTML()` généralisé, échappement POSIX). Actualisation juridique complète (`LOI n° 2026-1234`, `ReCyF v2.5`, Omnibus AI Act `(UE) 2026/1744`).
+- **v5.0 (décembre 2026) :** Refonte UX orientée décideurs (bascule Dirigeant / Ingénieur, mode Crash-Test, raccourcis clavier, ajout du module CRA).
+- **v4.3 / v4.4 (2026) :** Alignement initial ANSSI V1.0, module pare-feu polyphasique AEGIS, calcul RSS / $\Delta\text{AIC}$ / $\Delta\text{BIC}$ (Chart.js), sas paramétrique $(\epsilon, \delta)\text{-DP}$ (Laplace / Gaussien Box-Muller) et 4 cas d'usage sectoriels du Losange Cognitif — toujours consultables dans l'historique Git du dépôt.
+
+---
+
+## Licence
+
+Distribué sous licence **Apache 2.0**.
