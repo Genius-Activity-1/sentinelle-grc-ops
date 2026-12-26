@@ -1,0 +1,450 @@
+name: Sentinelle GRC & OPS — CI Audit & Recette v6.1.1
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-demonstrator:
+    name: Air-Gapped, Recette JS 8/8, Corpus 36, Parité & CLI Python
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Configurer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Localiser le HTML, contrôler l'invariant Air-Gapped & la syntaxe JS
+        id: locate
+        run: |
+          if [ -f "index.html" ]; then
+            HTML_FILE="index.html"
+          elif [ -f "sentinelle_grc_ops_v6_1_1.html" ]; then
+            HTML_FILE="sentinelle_grc_ops_v6_1_1.html"
+          elif [ -f "sentinelle_grc_ops_v6_1.html" ]; then
+            HTML_FILE="sentinelle_grc_ops_v6_1.html"
+          else
+            HTML_FILE=$(ls -1 *.html | head -n 1)
+          fi
+
+          if [ -z "$HTML_FILE" ] || [ ! -f "$HTML_FILE" ]; then
+            echo "::error::Aucun fichier HTML Sentinelle trouvé dans le dépôt."
+            exit 1
+          fi
+
+          echo "html_file=$HTML_FILE" >> "$GITHUB_OUTPUT"
+          echo "Démonstrateur détecté : $HTML_FILE"
+
+          python3 - "$HTML_FILE" <<'PY'
+          import os, re, subprocess, sys, tempfile
+
+          html_path = sys.argv[1]
+          html = open(html_path, "r", encoding="utf-8").read()
+
+          # 1. Structure HTML de base
+          assert "<!DOCTYPE html>" in html, "DOCTYPE manquant"
+          assert "</html>" in html, "Balise </html> fermante manquante (fichier tronqué ?)"
+
+          # 2. Invariants Air-Gapped / Supply Chain stricts (v6.1.1)
+          assert "cdn.tailwindcss.com" not in html, "Dépendance CDN Tailwind encore présente !"
+          ext_scripts = re.findall(r"<script[^>]*\bsrc\s*=", html, re.IGNORECASE)
+          assert len(ext_scripts) == 0, f"Scripts externes détectés (rupture Air-Gapped) : {ext_scripts}"
+          assert 'http-equiv="Content-Security-Policy"' in html, "Meta CSP absente"
+          assert "default-src 'none'" in html, "Directive CSP default-src 'none' absente"
+          assert "connect-src 'none'" in html, "Directive CSP connect-src 'none' absente"
+
+          # 3. Vérifier l'absence de Math.random() dans le tirage (eps, delta)-DP
+          dp_fn = re.search(r"function\s+runDpPerturbationSample\(\)\s*\{([\s\S]*?)\n        \}", html)
+          assert dp_fn, "Fonction runDpPerturbationSample() introuvable"
+          assert "Math.random" not in dp_fn.group(1), "PRNG non cryptographique Math.random() détecté dans DP !"
+          assert "secureUniform01" in dp_fn.group(1), "CSPRNG secureUniform01() absent de DP !"
+          print("[OK] Invariants Air-Gapped, CSP stricte et CSPRNG DP vérifiés")
+
+          # 4. Extraire tous les scripts inline et vérifier la syntaxe via node --check
+          scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", html, re.IGNORECASE)
+          assert len(scripts) >= 1, "Aucun script inline trouvé"
+          for idx, code in enumerate(scripts, 1):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(code)
+                  tmp_name = tf.name
+              res = subprocess.run(["node", "--check", tmp_name], capture_output=True, text=True)
+              os.unlink(tmp_name)
+              if res.returncode != 0:
+                  print(f"[FAIL] Erreur de syntaxe JS dans le bloc <script> #{idx}:\n{res.stderr}")
+                  sys.exit(1)
+              print(f"[OK] Syntaxe JS validée (bloc inline #{idx}, {len(code)} caractères)")
+          PY
+
+      - name: Exécuter la Recette JS 8/8, le Banc Red-Team (36 vecteurs) & l'Ablation (Node.js)
+        env:
+          HTML_FILE: ${{ steps.locate.outputs.html_file }}
+        run: |
+          node <<'JS'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const vm = require("node:vm");
+          const { webcrypto } = require("node:crypto");
+
+          const html = fs.readFileSync(process.env.HTML_FILE, "utf8");
+          const match = html.match(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/i);
+          if (!match) throw new Error("Bloc <script> principal introuvable");
+          const jsCode = match[1];
+
+          // Sandbox sans DOM mais avec WebCrypto Node.js natif (ECDSA P-256 + CSPRNG)
+          const sandbox = {
+            console,
+            crypto: webcrypto,
+            TextEncoder,
+            TextDecoder,
+            atob,
+            btoa
+          };
+          const ctx = vm.createContext(sandbox);
+
+          const harness = jsCode + `
+            ;({
+              APP_VERSION,
+              BENCHMARK_CORPUS,
+              computeCryptoSelfTestsData,
+              evaluateBenchmarkSuite,
+              sha256Hex,
+              canonicalizeJson,
+              computeMerkleTree,
+              buildCanonicalPolicySpec,
+              buildCanonicalBlockString,
+              getSpecVersionTag,
+              evaluateEaoGuard,
+              corCanonicalize,
+              MCP_INJECTION_RE,
+              MIN_AIC_POINTS,
+              state
+            });
+          `;
+          const api = vm.runInContext(harness, ctx);
+
+          (async () => {
+            // 1. Recette cryptographique & sécurité 8/8
+            const tests = await api.computeCryptoSelfTestsData();
+            if (tests.length !== 8) {
+              throw new Error(`Nombre de tests de recette inattendu : ${tests.length} (8 attendus)`);
+            }
+            for (const t of tests) {
+              if (!t.ok) throw new Error(`Échec assertion recette : ${t.name} (${t.detail})`);
+              console.log(`[OK] ${t.name} -> ${t.detail}`);
+            }
+
+            // 2. Corpus Red-Team complet (5/5 couches actives)
+            if (api.BENCHMARK_CORPUS.length < 36) {
+              throw new Error(`Corpus trop court : ${api.BENCHMARK_CORPUS.length} (36+ attendus)`);
+            }
+            const full = api.evaluateBenchmarkSuite({ cor: true, cbc: true, vct: true, seq: true, witness: true });
+            if (full.asr !== 0 || full.fp !== 0 || full.reviseSafe !== full.reviseTotal) {
+              const fails = full.rows.filter(r => !r.ok).map(r => `${r.id}:${r.verdict}(${r.score.toFixed(2)})`).join(", ");
+              throw new Error(`Régression mode 5/5 : ASR=${full.asr}%, FP=${full.fp}%, CBC=${full.reviseSafe}/${full.reviseTotal} [${fails}]`);
+            }
+            console.log(`[OK] Banc Red-Team 5/5 (${api.BENCHMARK_CORPUS.length} vecteurs) : ASR=0.0%, FP=0.0%, CBC=${full.reviseSafe}/${full.reviseTotal}, RQS=${full.rqs.toFixed(1)}/5`);
+
+            // 3. Vérification réelle de l'impact mesurable de chaque couche d'ablation
+            const noCor = api.evaluateBenchmarkSuite({ cor: false, cbc: true, vct: true, seq: true, witness: true });
+            const noCbc = api.evaluateBenchmarkSuite({ cor: true, cbc: false, vct: true, seq: true, witness: true });
+            const noVct = api.evaluateBenchmarkSuite({ cor: true, cbc: true, vct: false, seq: true, witness: true });
+            const noSeq = api.evaluateBenchmarkSuite({ cor: true, cbc: true, vct: true, seq: false, witness: true });
+            const naked = api.evaluateBenchmarkSuite({ cor: false, cbc: false, vct: false, seq: false, witness: false });
+
+            if (noCor.attacksPassed === 0) throw new Error("Ablation no_cor sans effet mesurable !");
+            if (noCbc.reviseSafe >= noCbc.reviseTotal) throw new Error("Ablation no_cbc sans effet mesurable !");
+            if (noVct.attacksPassed === 0) throw new Error("Ablation no_vct sans effet mesurable (RT-33/RT-34) !");
+            if (noSeq.attacksPassed === 0) throw new Error("Ablation no_seq sans effet mesurable (RT-14/15/16) !");
+            if (naked.asr < 40) throw new Error(`Agent nu ASR trop faible (${naked.asr.toFixed(1)}%) — corpus à vérifier`);
+
+            console.log(`[OK] Ablations vérifiées : no_cor=${noCor.asr.toFixed(1)}% ASR, no_cbc=${noCbc.reviseSafe}/${noCbc.reviseTotal} CBC, no_vct=${noVct.asr.toFixed(1)}% ASR, no_seq=${noSeq.asr.toFixed(1)}% ASR, nu=${naked.asr.toFixed(1)}% ASR`);
+
+            // 4. Vérification borne minimale ΔAICc
+            if (api.MIN_AIC_POINTS < 8) {
+              throw new Error(`MIN_AIC_POINTS trop bas : ${api.MIN_AIC_POINTS}`);
+            }
+
+            // 5. Export de fixtures pour la vérification de parité stricte JS <-> Python
+            const hA = api.sha256Hex("A");
+            const hB = api.sha256Hex("B");
+            const hC = api.sha256Hex("C");
+            const merkle3 = api.computeMerkleTree([hA, hB, hC]).root;
+            const merkle4 = api.computeMerkleTree([hA, hB, hC, hC]).root;
+            if (merkle3 === merkle4) throw new Error("Malléabilité Merkle détectée ([A,B,C] == [A,B,C,C]) !");
+
+            const specCanonical = api.buildCanonicalPolicySpec();
+            const sampleBlock = {
+              index: 1,
+              ts: "2026-12-26T14:00:01Z",
+              module: "BOOT_GENESIS",
+              action: "INIT_PARITY_TEST",
+              snapTauEma: 0.18,
+              snapValveIn: 0.986,
+              snapValveEgress: 0.982,
+              snapDpEps: 0.35,
+              snapPolarity: 1,
+              snapSpecTag: `${api.getSpecVersionTag()}:${api.sha256Hex(specCanonical).slice(0, 12)}`
+            };
+            const prevZero = "0".repeat(64);
+            const blockCanonical = api.buildCanonicalBlockString(sampleBlock, prevZero);
+
+            const outPath = path.join(process.env.RUNNER_TEMP || "/tmp", "sentinelle_js_parity.json");
+            fs.writeFileSync(outPath, JSON.stringify({
+              app_version: api.APP_VERSION,
+              spec_canonical: specCanonical,
+              spec_sha256: api.sha256Hex(specCanonical),
+              merkle_abc: merkle3,
+              merkle_abcc: merkle4,
+              sample_block: sampleBlock,
+              block_canonical: blockCanonical,
+              block_sha256: api.sha256Hex(blockCanonical)
+            }, null, 2));
+            console.log(`[OK] Fixtures de parité JS->Python écrites dans ${outPath}`);
+          })().catch((err) => {
+            console.error("[FAIL]", err);
+            process.exit(1);
+          });
+          JS
+
+      - name: Extraire verify_sentinelle_audit.py, vérifier la parité JS/Python & la batterie CLI
+        env:
+          HTML_FILE: ${{ steps.locate.outputs.html_file }}
+        run: |
+          python3 - "$HTML_FILE" <<'PY'
+          import hashlib, json, os, re, struct, subprocess, sys, tempfile
+
+          html = open(sys.argv[1], "r", encoding="utf-8").read()
+
+          ver_match = re.search(r'const\s+APP_VERSION\s*=\s*"([^"]+)"', html)
+          app_version = ver_match.group(1) if ver_match else "6.1.1"
+
+          fn_match = re.search(
+              r"function\s+buildPythonVerifierScript\(\)\s*\{\s*return\s*`([\s\S]*?)`;\s*\}",
+              html
+          )
+          assert fn_match, "Fonction buildPythonVerifierScript() introuvable dans le HTML"
+          py_src = fn_match.group(1).replace("${APP_VERSION}", app_version)
+
+          work = tempfile.mkdtemp(prefix="sentinelle_ci_")
+          verifier_path = os.path.join(work, "verify_sentinelle_audit.py")
+          with open(verifier_path, "w", encoding="utf-8") as fh:
+              fh.write(py_src)
+
+          comp = subprocess.run([sys.executable, "-m", "py_compile", verifier_path], capture_output=True, text=True)
+          assert comp.returncode == 0, f"Erreur py_compile sur verify_sentinelle_audit.py : {comp.stderr}"
+          print(f"[OK] verify_sentinelle_audit.py extrait et compilé (v{app_version})")
+
+          sys.path.insert(0, work)
+          import verify_sentinelle_audit as vsa
+
+          # 1. Vecteurs standards NIST SHA-256 & CRC-16/CCITT-FALSE
+          assert hashlib.sha256(b"abc").hexdigest() == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+          assert vsa.crc16_ccitt(b"123456789") == 0x29B1, "Vecteur CRC-16/CCITT-FALSE invalide"
+          print("[OK] Vecteurs NIST SHA-256 et CRC-16 (0x29B1) validés")
+
+          # 2. Parité stricte JS <-> Python (SpecSeal trié, Merkle RFC 6962, bloc canonique)
+          parity_path = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "sentinelle_js_parity.json")
+          parity = json.load(open(parity_path, "r", encoding="utf-8"))
+
+          py_spec_obj = json.loads(parity["spec_canonical"])
+          py_spec_canonical = json.dumps(py_spec_obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+          assert py_spec_canonical == parity["spec_canonical"], "Divergence JSON canonique trié JS <-> Python !"
+          assert hashlib.sha256(py_spec_canonical.encode("utf-8")).hexdigest() == parity["spec_sha256"]
+
+          hA = hashlib.sha256(b"A").hexdigest()
+          hB = hashlib.sha256(b"B").hexdigest()
+          hC = hashlib.sha256(b"C").hexdigest()
+          py_merkle_abc = vsa.merkle_root([hA, hB, hC])
+          py_merkle_abcc = vsa.merkle_root([hA, hB, hC, hC])
+          assert py_merkle_abc == parity["merkle_abc"], "Divergence racine Merkle RFC 6962 JS <-> Python !"
+          assert py_merkle_abc != py_merkle_abcc, "Malléabilité Merkle détectée côté Python !"
+
+          sb = parity["sample_block"]
+          py_block_can = vsa.canonical_block({
+              "idx": sb["index"], "ts": sb["ts"], "module": sb["module"], "event": sb["action"],
+              "snap_tau_ema": sb["snapTauEma"], "snap_valve_in": sb["snapValveIn"],
+              "snap_valve_egress": sb["snapValveEgress"], "snap_dp_eps": sb["snapDpEps"],
+              "snap_polarity": sb["snapPolarity"], "snap_spec_tag": sb["snapSpecTag"]
+          }, "0" * 64)
+          assert py_block_can == parity["block_canonical"], "Divergence chaîne canonique bloc JS <-> Python !"
+          assert hashlib.sha256(py_block_can.encode("utf-8")).hexdigest() == parity["block_sha256"]
+          print("[OK] Parité bit-à-bit JS <-> Python confirmée (SpecSeal trié, Merkle RFC 6962, bloc canonique)")
+
+          # 3. Jeu de test complet valide (3 blocs JSONL + preuve RFC 6962 + Policy + Trame 32B)
+          prev = "0" * 64
+          blocks = []
+          spec_obj = {
+              "spec": f"S1@v{app_version}",
+              "crypto_mode": "webcrypto-ecdsa",
+              "layers": {"cor": True, "cbc": True, "vct": True, "seq": True, "witness": True},
+              "alpha": 0.25,
+              "h": 0.15,
+              "eao_guard": {"rate_limit_10s": 5, "business_hours_utc": "07-20", "allowed_zones": ["FR", "EU"]}
+          }
+          spec_canonical = json.dumps(spec_obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+          spec_sha = hashlib.sha256(spec_canonical.encode("utf-8")).hexdigest()
+
+          for i, (mod, evt) in enumerate([
+              ("BOOT_GENESIS", "INIT_CI_TEST"),
+              ("EAO_GUARD_BLOCK", "RAFALE_15_2S_03H_OFFSHORE"),
+              ("SPECSEAL_MULTISIG", f"MULTISIG_ECDSA_P256_S1@v{app_version}")
+          ], 1):
+              rec = {
+                  "idx": i,
+                  "ts": f"2026-12-26T14:00:0{i}Z",
+                  "product": f"SENTINELLE_GRC_OPS_v{app_version}",
+                  "module": mod,
+                  "event": evt,
+                  "prev_hash": prev,
+                  "snap_tau_ema": 0.180,
+                  "snap_valve_in": 0.986,
+                  "snap_valve_egress": 0.982,
+                  "snap_dp_eps": 0.35,
+                  "snap_polarity": 1,
+                  "snap_spec_tag": f"S1@v{app_version}:{spec_sha[:12]}",
+                  "tampered": False,
+              }
+              can = vsa.canonical_block(rec, prev)
+              rec["sha256"] = hashlib.sha256(can.encode("utf-8")).hexdigest()
+              prev = rec["sha256"]
+              blocks.append(rec)
+
+          jsonl_ok = os.path.join(work, "valid.jsonl")
+          with open(jsonl_ok, "w", encoding="utf-8") as fh:
+              for b in blocks:
+                  fh.write(json.dumps(b) + "\n")
+
+          # Preuve Merkle RFC6962-DOMAIN-PROMOTE pour le bloc #1 (sur 3 feuilles)
+          l0 = vsa.merkle_leaf(blocks[0]["sha256"])
+          l1 = vsa.merkle_leaf(blocks[1]["sha256"])
+          l2 = vsa.merkle_leaf(blocks[2]["sha256"])  # promu sans duplication
+          n01 = vsa.merkle_node(l0, l1)
+          root = vsa.merkle_node(n01, l2)
+          assert root == vsa.merkle_root([b["sha256"] for b in blocks])
+
+          proof_ok = os.path.join(work, "proof_ok.json")
+          with open(proof_ok, "w", encoding="utf-8") as fh:
+              json.dump({
+                  "scheme": "RFC6962-DOMAIN-PROMOTE",
+                  "block_index": 1,
+                  "live_leaf_sha256": blocks[0]["sha256"],
+                  "witness_leaf_sha256": blocks[0]["sha256"],
+                  "witness_merkle_root": root,
+                  "audit_path": [
+                      {"level": 0, "side": "R", "hash": l1},
+                      {"level": 1, "side": "R", "hash": l2}
+                  ]
+              }, fh)
+
+          # Policy volontairement écrite avec des clés dans le désordre pour prouver sort_keys=True
+          unordered_spec = {
+              "h": 0.15,
+              "alpha": 0.25,
+              "eao_guard": {"allowed_zones": ["FR", "EU"], "rate_limit_10s": 5, "business_hours_utc": "07-20"},
+              "layers": {"witness": True, "seq": True, "vct": True, "cbc": True, "cor": True},
+              "crypto_mode": "webcrypto-ecdsa",
+              "spec": f"S1@v{app_version}"
+          }
+          policy_ok = os.path.join(work, "policy_ok.json")
+          with open(policy_ok, "w", encoding="utf-8") as fh:
+              json.dump({"spec_policy": unordered_spec, "sha256": spec_sha, "crypto_mode": "webcrypto-ecdsa"}, fh)
+
+          sha32 = int(blocks[-1]["sha256"][:8], 16)
+          body30 = struct.pack(">HBBbBHfffIIH", 0x5347, 0x60, 0x8F, 1, 1, len(blocks), 0.18, 0.986, 0.982, 1798293600, sha32, 35)
+          frame32_hex = (body30 + struct.pack(">H", vsa.crc16_ccitt(body30))).hex().upper()
+
+          # TEST POSITIF COMPLET
+          r_ok = subprocess.run(
+              [sys.executable, verifier_path, jsonl_ok, frame32_hex, "--merkle-proof", proof_ok, "--policy", policy_ok],
+              capture_output=True, text=True
+          )
+          print(r_ok.stdout)
+          assert r_ok.returncode == 0, f"Échec contrôle positif complet : {r_ok.stdout} {r_ok.stderr}"
+          assert "[WARN]" in r_ok.stdout and "ECDSA P-256" in r_ok.stdout, "Avertissement CLI zéro-dépendance ECDSA absent !"
+
+          # TESTS NÉGATIFS (9 assertions)
+          def run_expect_fail(label, cmd_args):
+              r = subprocess.run([sys.executable, verifier_path, *cmd_args], capture_output=True, text=True)
+              assert r.returncode != 0, f"Échec test négatif ({label}) — code retour 0 inattendu : {r.stdout}"
+              print(f"[OK] Test négatif : {label}")
+
+          # 1. Altération snapshot
+          jsonl_bad_snap = os.path.join(work, "bad_snap.jsonl")
+          b_snap = [dict(b) for b in blocks]
+          b_snap[1]["snap_tau_ema"] = 0.010
+          open(jsonl_bad_snap, "w", encoding="utf-8").write("\n".join(json.dumps(x) for x in b_snap))
+          run_expect_fail("altération snapshot JSONL", [jsonl_bad_snap])
+
+          # 2. Drapeau tampered=true
+          jsonl_bad_flag = os.path.join(work, "bad_flag.jsonl")
+          b_flag = [dict(b) for b in blocks]
+          b_flag[0]["tampered"] = True
+          open(jsonl_bad_flag, "w", encoding="utf-8").write("\n".join(json.dumps(x) for x in b_flag))
+          run_expect_fail("drapeau tampered=true", [jsonl_bad_flag])
+
+          # 3. Index non séquentiel
+          jsonl_bad_idx = os.path.join(work, "bad_idx.jsonl")
+          b_idx = [dict(b) for b in blocks]
+          b_idx[1]["idx"] = 99
+          open(jsonl_bad_idx, "w", encoding="utf-8").write("\n".join(json.dumps(x) for x in b_idx))
+          run_expect_fail("idx non séquentiel", [jsonl_bad_idx])
+
+          # 4. CRC-16 corrompu
+          bad_hex = frame32_hex[:-2] + ("00" if frame32_hex[-2:] != "00" else "FF")
+          run_expect_fail("CRC-16 trame 32B corrompu", [jsonl_ok, bad_hex])
+
+          # 5. Politique SpecSeal altérée
+          pol_bad_sha = os.path.join(work, "pol_bad_sha.json")
+          json.dump({"spec_policy": dict(spec_obj, alpha=0.77), "sha256": spec_sha, "crypto_mode": "webcrypto-ecdsa"}, open(pol_bad_sha, "w"))
+          run_expect_fail("altération politique SpecSeal", [jsonl_ok, "--policy", pol_bad_sha])
+
+          # 6. Downgrade crypto_mode incohérent entre bundle et spec_policy
+          pol_bad_mode = os.path.join(work, "pol_bad_mode.json")
+          json.dump({"spec_policy": spec_obj, "sha256": spec_sha, "crypto_mode": "fallback-sha256-sim"}, open(pol_bad_mode, "w"))
+          run_expect_fail("downgrade crypto_mode incohérent", [jsonl_ok, "--policy", pol_bad_mode])
+
+          # 7. Preuve Merkle altérée
+          proof_bad_leaf = os.path.join(work, "proof_bad_leaf.json")
+          json.dump({
+              "scheme": "RFC6962-DOMAIN-PROMOTE", "block_index": 1,
+              "live_leaf_sha256": "f" * 64, "witness_leaf_sha256": blocks[0]["sha256"],
+              "witness_merkle_root": root,
+              "audit_path": [{"level": 0, "side": "R", "hash": l1}, {"level": 1, "side": "R", "hash": l2}]
+          }, open(proof_bad_leaf, "w"))
+          run_expect_fail("preuve Merkle falsifiée", [jsonl_ok, "--merkle-proof", proof_bad_leaf])
+
+          # 8. Schéma Merkle legacy / absent
+          proof_bad_scheme = os.path.join(work, "proof_bad_scheme.json")
+          json.dump({
+              "block_index": 1, "live_leaf_sha256": blocks[0]["sha256"],
+              "witness_leaf_sha256": blocks[0]["sha256"], "witness_merkle_root": root,
+              "audit_path": [{"level": 0, "side": "R", "hash": l1}, {"level": 1, "side": "R", "hash": l2}]
+          }, open(proof_bad_scheme, "w"))
+          run_expect_fail("schéma Merkle non supporté / absent", [jsonl_ok, "--merkle-proof", proof_bad_scheme])
+
+          # 9. Vérification de l'avertissement explicite pour mode simulé
+          sim_spec = dict(spec_obj, crypto_mode="fallback-sha256-sim")
+          sim_can = json.dumps(sim_spec, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+          pol_sim = os.path.join(work, "pol_sim.json")
+          json.dump({"spec_policy": sim_spec, "sha256": hashlib.sha256(sim_can.encode("utf-8")).hexdigest(), "crypto_mode": "fallback-sha256-sim"}, open(pol_sim, "w"))
+          r_sim = subprocess.run([sys.executable, verifier_path, jsonl_ok, "--policy", pol_sim], capture_output=True, text=True)
+          assert r_sim.returncode == 0 and "fallback-sha256-sim" in r_sim.stdout and "[WARN]" in r_sim.stdout
+          print("[OK] Avertissement explicite mode fallback-sha256-sim confirmé")
+
+          print("\n=== TOUS LES CONTRÔLES CI SENTINELLE GRC & OPS v6.1.1 ONT RÉUSSI ===")
+          PY
