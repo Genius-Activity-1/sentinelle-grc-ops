@@ -16,18 +16,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout du dépôt
-        uses: actions/checkout@v4
+  - name: Checkout du dépôt
+    uses: actions/checkout@v7
 
-      - name: Configurer Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+  - name: Configurer Python 3.11
+    uses: actions/setup-python@v7
+    with:
+      python-version: "3.11"
 
-      - name: Configurer Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+  - name: Configurer Node.js 24
+    uses: actions/setup-node@v7
+    with:
+      node-version: "24"
+      package-manager-cache: false
+
+  - name: Localiser le HTML, contrôler l'invariant Air-Gapped & la syntaxe JS
 
       - name: Localiser le HTML, contrôler l'invariant Air-Gapped & la syntaxe JS
         id: locate
