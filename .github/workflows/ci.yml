@@ -15,7 +15,7 @@ jobs:
     name: Air-Gapped, Recette JS 8/8, Corpus 36, Parité & CLI Python
     runs-on: ubuntu-latest
 
-    steps:
+steps:
   - name: Checkout du dépôt
     uses: actions/checkout@v7
 
