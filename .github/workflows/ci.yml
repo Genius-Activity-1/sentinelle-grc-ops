@@ -1,4 +1,4 @@
- name: Sentinelle GRC & OPS — CI Audit & Recette v7.0.0
+name: Sentinelle GRC & OPS — CI Audit & Recette v7.0.0
 
 on:
   push:
