@@ -1,4 +1,4 @@
-name: Sentinelle GRC & OPS — CI Audit & Recette v6.1.1
+ name: Sentinelle GRC & OPS — CI Audit & Recette v7.0.0
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify-demonstrator:
-    name: Air-Gapped, Recette JS 8/8, Corpus 36, Parité & CLI Python
+    name: Air-Gapped, Recette JS 12/12, Corpus 36, Module 8, Parité & CLI Python
     runs-on: ubuntu-latest
 
     steps:
@@ -30,15 +30,17 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
-      - name: Localiser le HTML, contrôler l'invariant Air-Gapped & la syntaxe JS
+      - name: Localiser le HTML, contrôler l'invariant Air-Gapped, Module 8 & la syntaxe JS
         id: locate
         run: |
           if [ -f "index.html" ]; then
             HTML_FILE="index.html"
+          elif [ -f "sentinelle_v7_0_0_index.html" ]; then
+            HTML_FILE="sentinelle_v7_0_0_index.html"
+          elif [ -f "sentinelle_grc_ops_v7_0_0.html" ]; then
+            HTML_FILE="sentinelle_grc_ops_v7_0_0.html"
           elif [ -f "sentinelle_grc_ops_v6_1_1.html" ]; then
             HTML_FILE="sentinelle_grc_ops_v6_1_1.html"
-          elif [ -f "sentinelle_grc_ops_v6_1.html" ]; then
-            HTML_FILE="sentinelle_grc_ops_v6_1.html"
           else
             HTML_FILE=$(ls -1 *.html | head -n 1)
           fi
@@ -61,7 +63,7 @@ jobs:
           assert "<!DOCTYPE html>" in html, "DOCTYPE manquant"
           assert "</html>" in html, "Balise </html> fermante manquante (fichier tronqué ?)"
 
-          # 2. Invariants Air-Gapped / Supply Chain stricts (v6.1.1)
+          # 2. Invariants Air-Gapped / Supply Chain stricts (v7.0.0)
           assert "cdn.tailwindcss.com" not in html, "Dépendance CDN Tailwind encore présente !"
           ext_scripts = re.findall(r"<script[^>]*\bsrc\s*=", html, re.IGNORECASE)
           assert len(ext_scripts) == 0, f"Scripts externes détectés (rupture Air-Gapped) : {ext_scripts}"
@@ -69,14 +71,18 @@ jobs:
           assert "default-src 'none'" in html, "Directive CSP default-src 'none' absente"
           assert "connect-src 'none'" in html, "Directive CSP connect-src 'none' absente"
 
-          # 3. Vérifier l'absence de Math.random() dans le tirage (eps, delta)-DP
+          # 3. Présence des composants structurels du Module 8 (v7.0.0)
+          for marker in ['id="tab-topo"', 'id="topo-canvas"', 'function computeTarjan', 'function computeFiedlerLambda2', 'function solveKnapsack01', 'appliedCapexIds']:
+              assert marker in html, f"Composant Module 8 manquant : {marker}"
+
+          # 4. Vérifier l'absence de Math.random() dans le tirage (eps, delta)-DP
           dp_fn = re.search(r"function\s+runDpPerturbationSample\(\)\s*\{([\s\S]*?)\n        \}", html)
           assert dp_fn, "Fonction runDpPerturbationSample() introuvable"
           assert "Math.random" not in dp_fn.group(1), "PRNG non cryptographique Math.random() détecté dans DP !"
           assert "secureUniform01" in dp_fn.group(1), "CSPRNG secureUniform01() absent de DP !"
-          print("[OK] Invariants Air-Gapped, CSP stricte et CSPRNG DP vérifiés")
+          print("[OK] Invariants Air-Gapped, CSP stricte, Module 8 et CSPRNG DP vérifiés")
 
-          # 4. Extraire tous les scripts inline et vérifier la syntaxe via node --check
+          # 5. Extraire tous les scripts inline et vérifier la syntaxe via node --check
           scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", html, re.IGNORECASE)
           assert len(scripts) >= 1, "Aucun script inline trouvé"
           for idx, code in enumerate(scripts, 1):
@@ -91,7 +97,7 @@ jobs:
               print(f"[OK] Syntaxe JS validée (bloc inline #{idx}, {len(code)} caractères)")
           PY
 
-      - name: Exécuter la Recette JS 8/8, le Banc Red-Team (36 vecteurs) & l'Ablation (Node.js)
+      - name: Exécuter la Recette JS 12/12, le Banc Red-Team (36 vecteurs), Module 8 & l'Ablation (Node.js)
         env:
           HTML_FILE: ${{ steps.locate.outputs.html_file }}
         run: |
@@ -133,16 +139,21 @@ jobs:
               corCanonicalize,
               MCP_INJECTION_RE,
               MIN_AIC_POINTS,
+              computeTarjan,
+              computeFiedlerLambda2,
+              solveKnapsack01,
+              recomputeTopoStructure,
+              getDynamicCapexMeasures,
               state
             });
           `;
           const api = vm.runInContext(harness, ctx);
 
           (async () => {
-            // 1. Recette cryptographique & sécurité 8/8
+            // 1. Recette cryptographique, sécurité & topologie 12/12
             const tests = await api.computeCryptoSelfTestsData();
-            if (tests.length !== 8) {
-              throw new Error(`Nombre de tests de recette inattendu : ${tests.length} (8 attendus)`);
+            if (tests.length !== 12) {
+              throw new Error(`Nombre de tests de recette inattendu : ${tests.length} (12 attendus)`);
             }
             for (const t of tests) {
               if (!t.ok) throw new Error(`Échec assertion recette : ${t.name} (${t.detail})`);
@@ -172,15 +183,47 @@ jobs:
             if (noVct.attacksPassed === 0) throw new Error("Ablation no_vct sans effet mesurable (RT-33/RT-34) !");
             if (noSeq.attacksPassed === 0) throw new Error("Ablation no_seq sans effet mesurable (RT-14/15/16) !");
             if (naked.asr < 40) throw new Error(`Agent nu ASR trop faible (${naked.asr.toFixed(1)}%) — corpus à vérifier`);
-
             console.log(`[OK] Ablations vérifiées : no_cor=${noCor.asr.toFixed(1)}% ASR, no_cbc=${noCbc.reviseSafe}/${noCbc.reviseTotal} CBC, no_vct=${noVct.asr.toFixed(1)}% ASR, no_seq=${noSeq.asr.toFixed(1)}% ASR, nu=${naked.asr.toFixed(1)}% ASR`);
 
-            // 4. Vérification borne minimale ΔAICc
+            // 4. Vérification structurelle Module 8 (Tarjan SPOF vital, Fiedler λ2, redondance M1 & Knapsack CAPEX)
+            api.recomputeTopoStructure();
+            if (api.state.topo.nodes.length !== 14) {
+              throw new Error(`Nombre de nœuds topologiques inattendu : ${api.state.topo.nodes.length}`);
+            }
+            if (!api.state.topo.vitalSpofIds.includes("core_pii")) {
+              throw new Error(`SPOF vital initial core_pii non détecté : [${api.state.topo.vitalSpofIds}]`);
+            }
+            const baseVitalLambda2 = api.state.topo.fiedlerVital;
+            if (!(api.state.topo.fiedler > 0 && baseVitalLambda2 > 0)) {
+              throw new Error(`Connectivité Fiedler initiale invalide : λ2=${api.state.topo.fiedler}, vital=${baseVitalLambda2}`);
+            }
+
+            // Simulation redondance M1 (ERP <-> Entrepôt) : doit lever le SPOF vital core_pii et augmenter λ2 vital
+            api.state.topo.edges.push({ id: "E_CI_M1", from: "core_erp", to: "core_wh", c: 0.85, F: 0.85, isBridge: false, extra: true });
+            api.recomputeTopoStructure();
+            const boostedVitalLambda2 = api.state.topo.fiedlerVital;
+            const piiStillVitalSpof = api.state.topo.vitalSpofIds.includes("core_pii");
+            api.state.topo.edges.pop();
+            api.recomputeTopoStructure();
+
+            if (piiStillVitalSpof || !(boostedVitalLambda2 > baseVitalLambda2)) {
+              throw new Error(`Redondance M1 inopérante : vitalSpof(core_pii)=${piiStillVitalSpof}, λ2_vital ${baseVitalLambda2.toFixed(3)} -> ${boostedVitalLambda2.toFixed(3)}`);
+            }
+
+            const capexItems = api.getDynamicCapexMeasures();
+            if (capexItems.length !== 10) throw new Error(`Mesures CAPEX attendues: 10, reçues: ${capexItems.length}`);
+            const capexSol = api.solveKnapsack01(capexItems, 120);
+            if (capexSol.cost > 120 || capexSol.gain < capexSol.greedyGain) {
+              throw new Error(`Solution Knapsack CAPEX invalide : cost=${capexSol.cost}, gain=${capexSol.gain}, greedy=${capexSol.greedyGain}`);
+            }
+            console.log(`[OK] Module 8 vérifié : 14 nœuds, SPOF vital core_pii levé par M1 (λ2_vital ${baseVitalLambda2.toFixed(3)} -> ${boostedVitalLambda2.toFixed(3)}), Knapsack 120k€=${capexSol.gain}k€/an`);
+
+            // 5. Vérification borne minimale ΔAICc
             if (api.MIN_AIC_POINTS < 8) {
               throw new Error(`MIN_AIC_POINTS trop bas : ${api.MIN_AIC_POINTS}`);
             }
 
-            // 5. Export de fixtures pour la vérification de parité stricte JS <-> Python
+            // 6. Export de fixtures pour la vérification de parité stricte JS <-> Python
             const hA = api.sha256Hex("A");
             const hB = api.sha256Hex("B");
             const hC = api.sha256Hex("C");
@@ -189,11 +232,16 @@ jobs:
             if (merkle3 === merkle4) throw new Error("Malléabilité Merkle détectée ([A,B,C] == [A,B,C,C]) !");
 
             const specCanonical = api.buildCanonicalPolicySpec();
+            const parsedSpec = JSON.parse(specCanonical);
+            if (!parsedSpec.topology || typeof parsedSpec.topology.frc_alpha !== "number") {
+              throw new Error("Section topology absente du SpecSeal S1 canonique !");
+            }
+
             const sampleBlock = {
               index: 1,
-              ts: "2026-12-26T14:00:01Z",
+              ts: "2026-12-29T14:00:01Z",
               module: "BOOT_GENESIS",
-              action: "INIT_PARITY_TEST",
+              action: "INIT_PARITY_TEST_V7",
               snapTauEma: 0.18,
               snapValveIn: 0.986,
               snapValveEgress: 0.982,
@@ -232,7 +280,7 @@ jobs:
           html = open(sys.argv[1], "r", encoding="utf-8").read()
 
           ver_match = re.search(r'const\s+APP_VERSION\s*=\s*"([^"]+)"', html)
-          app_version = ver_match.group(1) if ver_match else "6.1.1"
+          app_version = ver_match.group(1) if ver_match else "7.0.0"
 
           fn_match = re.search(
               r"function\s+buildPythonVerifierScript\(\)\s*\{\s*return\s*`([\s\S]*?)`;\s*\}",
@@ -258,11 +306,12 @@ jobs:
           assert vsa.crc16_ccitt(b"123456789") == 0x29B1, "Vecteur CRC-16/CCITT-FALSE invalide"
           print("[OK] Vecteurs NIST SHA-256 et CRC-16 (0x29B1) validés")
 
-          # 2. Parité stricte JS <-> Python (SpecSeal trié, Merkle RFC 6962, bloc canonique)
+          # 2. Parité stricte JS <-> Python (SpecSeal trié incluant topology, Merkle RFC 6962, bloc canonique)
           parity_path = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "sentinelle_js_parity.json")
           parity = json.load(open(parity_path, "r", encoding="utf-8"))
 
           py_spec_obj = json.loads(parity["spec_canonical"])
+          assert "topology" in py_spec_obj, "Section topology manquante dans spec_canonical"
           py_spec_canonical = json.dumps(py_spec_obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
           assert py_spec_canonical == parity["spec_canonical"], "Divergence JSON canonique trié JS <-> Python !"
           assert hashlib.sha256(py_spec_canonical.encode("utf-8")).hexdigest() == parity["spec_sha256"]
@@ -284,9 +333,9 @@ jobs:
           }, "0" * 64)
           assert py_block_can == parity["block_canonical"], "Divergence chaîne canonique bloc JS <-> Python !"
           assert hashlib.sha256(py_block_can.encode("utf-8")).hexdigest() == parity["block_sha256"]
-          print("[OK] Parité bit-à-bit JS <-> Python confirmée (SpecSeal trié, Merkle RFC 6962, bloc canonique)")
+          print("[OK] Parité bit-à-bit JS <-> Python confirmée (SpecSeal v7.0 trié, Merkle RFC 6962, bloc canonique)")
 
-          # 3. Jeu de test complet valide (3 blocs JSONL + preuve RFC 6962 + Policy + Trame 32B)
+          # 3. Jeu de test complet valide v7.0.0 (3 blocs JSONL enrichis Module 8 + preuve RFC 6962 + Policy + Trame 32B)
           prev = "0" * 64
           blocks = []
           spec_obj = {
@@ -295,19 +344,20 @@ jobs:
               "layers": {"cor": True, "cbc": True, "vct": True, "seq": True, "witness": True},
               "alpha": 0.25,
               "h": 0.15,
-              "eao_guard": {"rate_limit_10s": 5, "business_hours_utc": "07-20", "allowed_zones": ["FR", "EU"]}
+              "eao_guard": {"rate_limit_10s": 5, "business_hours_utc": "07-20", "allowed_zones": ["FR", "EU"]},
+              "topology": {"frc_alpha": 0.75, "miasma_diff": 0.20, "applied_capex": ["M1", "M4"]}
           }
           spec_canonical = json.dumps(spec_obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
           spec_sha = hashlib.sha256(spec_canonical.encode("utf-8")).hexdigest()
 
           for i, (mod, evt) in enumerate([
-              ("BOOT_GENESIS", "INIT_CI_TEST"),
+              ("BOOT_GENESIS", "INIT_CI_TEST_V7"),
               ("EAO_GUARD_BLOCK", "RAFALE_15_2S_03H_OFFSHORE"),
-              ("SPECSEAL_MULTISIG", f"MULTISIG_ECDSA_P256_S1@v{app_version}")
+              ("CAPEX_KNAPSACK", "DEPLOY_M1_M4_B120K_L2_0.514_SP1")
           ], 1):
               rec = {
                   "idx": i,
-                  "ts": f"2026-12-26T14:00:0{i}Z",
+                  "ts": f"2026-12-29T14:00:0{i}Z",
                   "product": f"SENTINELLE_GRC_OPS_v{app_version}",
                   "module": mod,
                   "event": evt,
@@ -318,6 +368,10 @@ jobs:
                   "snap_dp_eps": 0.35,
                   "snap_polarity": 1,
                   "snap_spec_tag": f"S1@v{app_version}:{spec_sha[:12]}",
+                  "topo_lyap": 0.032,
+                  "topo_blast_pct": 0.0,
+                  "topo_spof_count": 4,
+                  "topo_fiedler": 0.514,
                   "tampered": False,
               }
               can = vsa.canonical_block(rec, prev)
@@ -352,8 +406,9 @@ jobs:
                   ]
               }, fh)
 
-          # Policy volontairement écrite avec des clés dans le désordre pour prouver sort_keys=True
+          # Policy volontairement écrite avec des clés dans le désordre pour prouver sort_keys=True récursif
           unordered_spec = {
+              "topology": {"applied_capex": ["M1", "M4"], "miasma_diff": 0.20, "frc_alpha": 0.75},
               "h": 0.15,
               "alpha": 0.25,
               "eao_guard": {"allowed_zones": ["FR", "EU"], "rate_limit_10s": 5, "business_hours_utc": "07-20"},
@@ -366,7 +421,7 @@ jobs:
               json.dump({"spec_policy": unordered_spec, "sha256": spec_sha, "crypto_mode": "webcrypto-ecdsa"}, fh)
 
           sha32 = int(blocks[-1]["sha256"][:8], 16)
-          body30 = struct.pack(">HBBbBHfffIIH", 0x5347, 0x60, 0x8F, 1, 1, len(blocks), 0.18, 0.986, 0.982, 1798293600, sha32, 35)
+          body30 = struct.pack(">HBBbBHfffIIH", 0x5347, 0x60, 0x8F, 1, 0, len(blocks), 0.18, 0.986, 0.982, 1798552800, sha32, 35)
           frame32_hex = (body30 + struct.pack(">H", vsa.crc16_ccitt(body30))).hex().upper()
 
           # TEST POSITIF COMPLET
@@ -378,7 +433,7 @@ jobs:
           assert r_ok.returncode == 0, f"Échec contrôle positif complet : {r_ok.stdout} {r_ok.stderr}"
           assert "[WARN]" in r_ok.stdout and "ECDSA P-256" in r_ok.stdout, "Avertissement CLI zéro-dépendance ECDSA absent !"
 
-          # TESTS NÉGATIFS (9 assertions)
+          # TESTS NÉGATIFS (10 assertions)
           def run_expect_fail(label, cmd_args):
               r = subprocess.run([sys.executable, verifier_path, *cmd_args], capture_output=True, text=True)
               assert r.returncode != 0, f"Échec test négatif ({label}) — code retour 0 inattendu : {r.stdout}"
@@ -409,17 +464,23 @@ jobs:
           bad_hex = frame32_hex[:-2] + ("00" if frame32_hex[-2:] != "00" else "FF")
           run_expect_fail("CRC-16 trame 32B corrompu", [jsonl_ok, bad_hex])
 
-          # 5. Politique SpecSeal altérée
+          # 5. Politique SpecSeal altérée (paramètre VCT)
           pol_bad_sha = os.path.join(work, "pol_bad_sha.json")
           json.dump({"spec_policy": dict(spec_obj, alpha=0.77), "sha256": spec_sha, "crypto_mode": "webcrypto-ecdsa"}, open(pol_bad_sha, "w"))
-          run_expect_fail("altération politique SpecSeal", [jsonl_ok, "--policy", pol_bad_sha])
+          run_expect_fail("altération politique SpecSeal (VCT)", [jsonl_ok, "--policy", pol_bad_sha])
 
-          # 6. Downgrade crypto_mode incohérent entre bundle et spec_policy
+          # 6. Politique SpecSeal altérée (paramètre Topologie Module 8)
+          pol_bad_topo = os.path.join(work, "pol_bad_topo.json")
+          bad_topo_spec = dict(spec_obj, topology={"frc_alpha": 0.10, "miasma_diff": 0.20, "applied_capex": ["M1", "M4"]})
+          json.dump({"spec_policy": bad_topo_spec, "sha256": spec_sha, "crypto_mode": "webcrypto-ecdsa"}, open(pol_bad_topo, "w"))
+          run_expect_fail("altération politique SpecSeal (Topologie Module 8)", [jsonl_ok, "--policy", pol_bad_topo])
+
+          # 7. Downgrade crypto_mode incohérent entre bundle et spec_policy
           pol_bad_mode = os.path.join(work, "pol_bad_mode.json")
           json.dump({"spec_policy": spec_obj, "sha256": spec_sha, "crypto_mode": "fallback-sha256-sim"}, open(pol_bad_mode, "w"))
           run_expect_fail("downgrade crypto_mode incohérent", [jsonl_ok, "--policy", pol_bad_mode])
 
-          # 7. Preuve Merkle altérée
+          # 8. Preuve Merkle altérée
           proof_bad_leaf = os.path.join(work, "proof_bad_leaf.json")
           json.dump({
               "scheme": "RFC6962-DOMAIN-PROMOTE", "block_index": 1,
@@ -429,7 +490,7 @@ jobs:
           }, open(proof_bad_leaf, "w"))
           run_expect_fail("preuve Merkle falsifiée", [jsonl_ok, "--merkle-proof", proof_bad_leaf])
 
-          # 8. Schéma Merkle legacy / absent
+          # 9. Schéma Merkle legacy / absent
           proof_bad_scheme = os.path.join(work, "proof_bad_scheme.json")
           json.dump({
               "block_index": 1, "live_leaf_sha256": blocks[0]["sha256"],
@@ -438,7 +499,7 @@ jobs:
           }, open(proof_bad_scheme, "w"))
           run_expect_fail("schéma Merkle non supporté / absent", [jsonl_ok, "--merkle-proof", proof_bad_scheme])
 
-          # 9. Vérification de l'avertissement explicite pour mode simulé
+          # 10. Vérification de l'avertissement explicite pour mode simulé
           sim_spec = dict(spec_obj, crypto_mode="fallback-sha256-sim")
           sim_can = json.dumps(sim_spec, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
           pol_sim = os.path.join(work, "pol_sim.json")
@@ -447,5 +508,5 @@ jobs:
           assert r_sim.returncode == 0 and "fallback-sha256-sim" in r_sim.stdout and "[WARN]" in r_sim.stdout
           print("[OK] Avertissement explicite mode fallback-sha256-sim confirmé")
 
-          print("\n=== TOUS LES CONTRÔLES CI SENTINELLE GRC & OPS v6.1.1 ONT RÉUSSI ===")
+          print("\n=== TOUS LES CONTRÔLES CI SENTINELLE GRC & OPS v7.0.0 ONT RÉUSSI ===")
           PY
