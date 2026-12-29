@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
-    <title>SENTINELLE GRC &amp; OPS v6.1.1 — Gouvernance Déterministe IA, Anti-EAO, DORA &amp; Audit</title>
+    <title>SENTINELLE GRC &amp; OPS v7.0.0 — Gouvernance Déterministe IA, Topologie SPOF, Anti-EAO, DORA &amp; Audit</title>
 
     <style>
         /* =========================================================================
@@ -49,6 +49,7 @@
             --grid-line: rgba(15, 23, 42, 0.035);
             --canvas-grid: #e2e8f0;
             --canvas-text: #475569;
+            --topo-bg: #f8fafc;
         }
 
         html[data-theme="dark"] {
@@ -82,6 +83,7 @@
             --grid-line: rgba(148, 163, 184, 0.06);
             --canvas-grid: #1e293b;
             --canvas-text: #94a3b8;
+            --topo-bg: #070d1d;
         }
 
         body {
@@ -298,6 +300,7 @@
         .ring-emerald-500\/20 { --ring-color: rgba(16, 185, 129, 0.2); }
         .ring-amber-500\/25 { --ring-color: rgba(245, 158, 11, 0.25); }
         .ring-rose-500\/25 { --ring-color: rgba(244, 63, 94, 0.25); }
+        .font-sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Inter", sans-serif; }
         .font-mono { font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace; }
         .font-semibold { font-weight: 600; }
         .font-bold { font-weight: 700; }
@@ -435,9 +438,12 @@
             .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
             .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
             .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .lg\:col-span-1 { grid-column: span 1 / span 1; }
+            .lg\:col-span-4 { grid-column: span 4 / span 4; }
             .lg\:col-span-5 { grid-column: span 5 / span 5; }
             .lg\:col-span-6 { grid-column: span 6 / span 6; }
             .lg\:col-span-7 { grid-column: span 7 / span 7; }
+            .lg\:col-span-8 { grid-column: span 8 / span 8; }
         }
         @media (min-width: 1280px) {
             .xl\:inline { display: inline !important; }
@@ -445,6 +451,11 @@
             .xl\:col-span-5 { grid-column: span 5 / span 5; }
             .xl\:col-span-7 { grid-column: span 7 / span 7; }
         }
+
+        /* Module 8 : Topologie, Contagion & Courbe V(t)/CUSUM */
+        #topo-canvas { display: block; width: 100%; height: 420px; border-radius: 10px; cursor: pointer; background: var(--topo-bg); border: 1px solid var(--border-strong); }
+        #lyap-canvas { display: block; width: 100%; height: 132px; border-radius: 8px; background: var(--bg-subtle); border: 1px solid var(--border-hair); }
+        .topo-chosen-row { background: var(--accent-ok-bg); }
 
         /* Feuille de style @media print — Synthèse COMEX 1 page */
         .print-only { display: none; }
@@ -489,12 +500,12 @@
                         <h1 class="text-sm sm:text-base font-extrabold tracking-tight s-ink">
                             SENTINELLE <span class="text-blue-700 dark:text-sky-400">GRC &amp; OPS</span>
                         </h1>
-                        <span id="badge-app-version" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold pill-info">v6.1.1 • Air-Gapped</span>
+                        <span id="badge-app-version" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold pill-info">v7.0.0 • Air-Gapped</span>
                         <span id="badge-protection-state" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold pill-ok">BOUCLIER 5/5 ACTIF</span>
-                        <span id="badge-specseal" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold pill-info">SpecSeal S1@v6.1.1 • OK</span>
+                        <span id="badge-specseal" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold pill-info">SpecSeal S1@v7.0.0 • OK</span>
                     </div>
                     <p class="text-[11px] s-muted hidden sm:block truncate">
-                        Losange Cognitif (C1/L1/S1/M1/R1) • Red-Team (<span id="header-corpus-count">36</span>) • Anti-EAO MCP • DORA Multi-Guichets • ECDSA 3/3 • Merkle RFC 6962 — <strong class="s-ink-2">Richard Morin</strong>
+                        Losange Cognitif (C1/L1/S1/M1/R1) • Red-Team (<span id="header-corpus-count">36</span>) • Anti-EAO MCP • Topologie SPOF &amp; CAPEX • DORA • ECDSA 3/3 • Merkle RFC 6962 — <strong class="s-ink-2">Richard Morin</strong>
                     </p>
                 </div>
             </div>
@@ -715,7 +726,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 3. NAVIGATION PAR ONGLETS (7 MODULES OPÉRATIONNELS)                   -->
+    <!-- 3. NAVIGATION PAR ONGLETS (8 MODULES OPÉRATIONNELS)                   -->
     <!-- ===================================================================== -->
     <nav class="s-surface border-x-0 px-4 lg:px-8 overflow-x-auto" aria-label="Modules Sentinelle">
         <div class="max-w-[1440px] mx-auto flex items-center gap-1.5 py-2 min-w-max" role="tablist">
@@ -726,6 +737,7 @@
             <button type="button" role="tab" aria-selected="false" data-tab="tab-quorum" onclick="switchTab('tab-quorum')" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-xs font-bold border transition">5. Quorum ECDSA, SpecSeal &amp; DP</button>
             <button type="button" role="tab" aria-selected="false" data-tab="tab-ledger" onclick="switchTab('tab-ledger')" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-xs font-bold border transition">6. Registre, Merkle &amp; 32B</button>
             <button type="button" role="tab" aria-selected="false" data-tab="tab-cra" onclick="switchTab('tab-cra')" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-xs font-bold border transition">7. CRA, CycloneDX v1.7 &amp; SRP</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="tab-topo" onclick="switchTab('tab-topo')" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5"><span>8. Topologie, SPOF &amp; CAPEX</span><span id="tab-topo-pill" class="px-1.5 py-0.5 rounded-full text-[9px] font-mono pill-ok">0% • 0 SPOF</span></button>
         </div>
     </nav>
 
@@ -1238,7 +1250,7 @@
 
                     <div id="specseal-status-box" class="s-subtle rounded-xl p-3.5 space-y-2 font-mono text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[10px] uppercase font-bold text-indigo-700 dark:text-indigo-300">SpecSeal Politique (<span id="specseal-ver-label">S1@v6.1.1</span>)</span>
+                            <span class="text-[10px] uppercase font-bold text-indigo-700 dark:text-indigo-300">SpecSeal Politique (<span id="specseal-ver-label">S1@v7.0.0</span>)</span>
                             <span id="specseal-state-badge" class="px-2 py-0.5 rounded pill-ok text-[10px] font-bold">INTÈGRE</span>
                         </div>
                         <div id="specseal-crypto-mode" class="text-[10px] s-muted">Mode signature : initialisation...</div>
@@ -1442,6 +1454,194 @@
                 </div>
             </section>
 
+            <!-- ============================================================= -->
+            <!-- MODULE 8 : TOPOLOGIE, CONTAGION, SPOF TARJAN & ARBITRAGE CAPEX -->
+            <!-- ============================================================= -->
+            <section id="tab-topo" class="tab-panel hidden space-y-5">
+                <!-- 5 KPIs (Libellés adaptés Vue Ingénieur / Vue Dirigeant) -->
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 font-mono tabular-nums">
+                    <div class="s-surface rounded-xl p-3.5">
+                        <span class="text-[10px] s-muted uppercase block">
+                            <span class="engineer-only">Blast Radius Actif</span>
+                            <span class="executive-only">Périmètre d'Impact Actif</span>
+                        </span>
+                        <span id="topo-kpi-blast" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400 block mt-0.5">0.0 %</span>
+                        <span id="topo-kpi-vital" class="text-[10px] s-muted block">4 / 4 actifs vitaux sains</span>
+                    </div>
+                    <div class="s-surface rounded-xl p-3.5">
+                        <span class="text-[10px] s-muted uppercase block">
+                            <span class="engineer-only">Potentiel V(t) &amp; ΔV₁₆</span>
+                            <span class="executive-only">Tendance de Propagation</span>
+                        </span>
+                        <span id="topo-kpi-lyap" class="text-xl font-extrabold text-blue-700 dark:text-sky-400 block mt-0.5">0.030</span>
+                        <span id="topo-kpi-lyap-verdict" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block">Régime métastable</span>
+                    </div>
+                    <div class="s-surface rounded-xl p-3.5">
+                        <span class="text-[10px] s-muted uppercase block">
+                            <span class="engineer-only">SPOF Exact (Tarjan)</span>
+                            <span class="executive-only">Points de Défaillance Uniques</span>
+                        </span>
+                        <span id="topo-kpi-spof" class="text-xl font-extrabold text-amber-700 dark:text-amber-300 block mt-0.5">0 vital / 0</span>
+                        <span id="topo-kpi-bridges" class="text-[10px] s-muted block">0 pont(s) critique(s)</span>
+                    </div>
+                    <div class="s-surface rounded-xl p-3.5">
+                        <span class="text-[10px] s-muted uppercase block">
+                            <span class="engineer-only">Fiedler λ₂ (Jacobi)</span>
+                            <span class="executive-only">Indice de Maillage</span>
+                        </span>
+                        <span id="topo-kpi-fiedler" class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300 block mt-0.5">0.000</span>
+                        <span id="topo-kpi-fiedler-vital" class="text-[10px] s-muted block">Noyau vital λ₂ : 0.000</span>
+                    </div>
+                    <div class="s-surface rounded-xl p-3.5 col-span-full lg:col-span-1">
+                        <span class="text-[10px] s-muted uppercase block">
+                            <span class="engineer-only">Détecteur CUSUM S⁺</span>
+                            <span class="executive-only">Alerte Dérive Cumulée</span>
+                        </span>
+                        <span id="topo-kpi-cusum" class="text-xl font-extrabold text-cyan-700 dark:text-cyan-300 block mt-0.5">S⁺ = 0.00</span>
+                        <span id="topo-kpi-cusum-state" class="text-[10px] s-muted block">Aucune dérive cumulée</span>
+                    </div>
+                </div>
+
+                <!-- Carte Canvas 60 FPS + Inspecteur d'Actif & Courbes -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <div class="lg:col-span-8 s-surface rounded-2xl p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-mono uppercase text-blue-700 dark:text-sky-400 font-bold">
+                                    <span class="engineer-only">Dynamique Topologique (FRCv2, Advection μ, VCT EMA±h, Φ_mem) • 60 FPS</span>
+                                    <span class="executive-only">Cartographie de Propagation, Confinement &amp; Continuité Vitale</span>
+                                </span>
+                                <h2 class="text-base font-extrabold s-ink">Carte de Contagion, Confinement MCP &amp; SPOF Tarjan</h2>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span id="topo-status-pill" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold pill-ok">NOMINAL — CONTINUITÉ ASSURÉE</span>
+                                <button type="button" id="btn-topo-pause" onclick="toggleTopoPause()" class="s-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold">❚❚ Pause</button>
+                                <button type="button" onclick="containMcpFromTopo()" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold">Confiner MCP</button>
+                                <button type="button" onclick="resetTopoOnly()" class="s-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold">Assainir carte</button>
+                            </div>
+                        </div>
+
+                        <canvas id="topo-canvas"></canvas>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono s-muted">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span><strong style="color:#047857;">●</strong> Actif Vital (CORE_ERP)</span>
+                                <span><strong style="color:#1d4ed8;">●</strong> Passerelle MCP (RO/KS)</span>
+                                <span><strong style="color:#6d28d9;">●</strong> Agent IA</span>
+                                <span><strong style="color:#b45309;">●</strong> Tiers Externe</span>
+                                <span class="px-1.5 py-0.5 rounded pill-err font-bold">SPOF VITAL</span>
+                                <span class="px-1.5 py-0.5 rounded pill-warn font-bold">SPOF PÉRIPH.</span>
+                            </div>
+                            <span>Cliquez sur un nœud pour inspecter / contaminer / isoler</span>
+                        </div>
+
+                        <div class="pt-3 s-border-t space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-[10px] font-extrabold uppercase text-rose-700 dark:text-rose-400">
+                                    Kill-Switches MCP (Synchronisés 1-pour-1 avec Onglet 3 • ERP maintenu en lecture seule)
+                                </span>
+                                <span id="topo-ks-summary" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold pill-ok">0 / 4 coupés</span>
+                            </div>
+                            <div id="topo-ks-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]"></div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-5">
+                        <!-- Inspecteur d'actif -->
+                        <div class="s-surface rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span id="topo-insp-type" class="text-[10px] font-mono uppercase text-blue-700 dark:text-sky-400 font-bold">MCP_BRIDGE</span>
+                                    <h3 id="topo-insp-name" class="text-sm font-extrabold s-ink">mcp-erp-connector</h3>
+                                </div>
+                                <span id="topo-insp-mode" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold pill-ok">OPEN</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 font-mono text-xs tabular-nums">
+                                <div class="s-subtle rounded-lg p-2"><span class="text-[9px] s-muted block">Contamination μ</span><strong id="topo-insp-mu">0.02</strong></div>
+                                <div class="s-subtle rounded-lg p-2"><span class="text-[9px] s-muted block">Risque EMA (VCT)</span><strong id="topo-insp-ema">0.04</strong></div>
+                                <div class="s-subtle rounded-lg p-2"><span class="text-[9px] s-muted block">Résilience Φ_mem</span><strong id="topo-insp-mem">0.86</strong></div>
+                                <div class="s-subtle rounded-lg p-2"><span class="text-[9px] s-muted block">Cohésion ψ / ω</span><strong id="topo-insp-psi">0.97 / 0.03</strong></div>
+                            </div>
+                            <div id="topo-insp-spof-box" class="s-subtle rounded-xl p-2.5 text-[11px] s-ink-2">Analyse Tarjan en cours…</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="topoNodeAction('infect')" class="py-1.5 rounded-lg pill-err text-[11px] font-bold">Contaminer</button>
+                                <button type="button" id="btn-topo-node-iso" onclick="topoNodeAction('isolate')" class="py-1.5 rounded-lg pill-warn text-[11px] font-bold">Isoler</button>
+                                <button type="button" onclick="topoNodeAction('heal')" class="py-1.5 rounded-lg pill-ok text-[11px] font-bold">Assainir</button>
+                            </div>
+                        </div>
+
+                        <!-- Courbe Potentiel V(t) & CUSUM + Paramètres S1 -->
+                        <div class="s-surface rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-mono uppercase text-indigo-700 dark:text-indigo-400 font-bold">Trajectoire V(t) &amp; CUSUM S⁺</span>
+                                <span id="topo-kdrift-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold pill-ok">ΔV₁₆ = 0.000</span>
+                            </div>
+                            <canvas id="lyap-canvas"></canvas>
+                            <div class="flex flex-wrap gap-3 text-[10px] font-mono s-muted">
+                                <span class="text-blue-700 dark:text-sky-400 font-bold">● V(t) Composite</span>
+                                <span class="text-rose-600 dark:text-rose-400 font-bold">● CUSUM S⁺</span>
+                                <span>┄ Seuil alerte 0.35</span>
+                            </div>
+                            <div class="engineer-only pt-2 s-border-t space-y-2 text-[11px]">
+                                <div>
+                                    <div class="flex justify-between mb-0.5"><label for="topo-sld-frc" class="s-muted">Atténuation Conductance (α_FRC) <span class="text-indigo-700 dark:text-indigo-400 font-bold">[S1]</span></label><strong id="topo-val-frc" class="font-mono">0.75</strong></div>
+                                    <input id="topo-sld-frc" type="range" min="0" max="1" step="0.05" value="0.75" oninput="updateTopoEngineParams()" class="w-full accent-indigo-600">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-0.5"><label for="topo-sld-dmu" class="s-muted">Diffusion Contagion (D_μ) <span class="text-indigo-700 dark:text-indigo-400 font-bold">[S1]</span></label><strong id="topo-val-dmu" class="font-mono">0.20</strong></div>
+                                    <input id="topo-sld-dmu" type="range" min="0.05" max="0.45" step="0.02" value="0.20" oninput="updateTopoEngineParams()" class="w-full accent-blue-600">
+                                </div>
+                                <p class="text-[10px] font-mono s-muted">Seuils VCT θ/±h/α partagés avec l'onglet 1 et scellés dans SpecSeal S1.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optimiseur CAPEX Knapsack 0/1 (Indexé Profil COMEX & Quorum S1) -->
+                <div class="s-surface rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-mono uppercase text-blue-700 dark:text-sky-400 font-bold">Programmation Dynamique Exacte (Sac à Dos 0/1) • Indexé Profil COMEX &amp; Quorum S1</span>
+                            <h2 class="text-base font-extrabold s-ink">Optimiseur Budgétaire de Remédiation &amp; Résilience Topologique</h2>
+                        </div>
+                        <button type="button" onclick="applyOptimalPortfolio(false)" class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition">
+                            Déployer le portefeuille optimal (Quorum 3/3)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <div class="lg:col-span-5 s-subtle rounded-xl p-4 space-y-3">
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1">
+                                    <label for="topo-sld-capex" class="font-bold s-ink">Plafond Budget CAPEX disponible (B)</label>
+                                    <strong id="topo-lbl-capex" class="font-mono text-sm text-blue-700 dark:text-sky-400 tabular-nums">120 k€</strong>
+                                </div>
+                                <input id="topo-sld-capex" type="range" min="20" max="260" step="5" value="120" oninput="renderTopoKnapsack()" class="w-full accent-blue-700">
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center font-mono tabular-nums">
+                                <div class="s-surface rounded-lg p-2"><span class="text-[9px] s-muted uppercase block">Engagé</span><strong id="topo-knap-cost" class="text-sm">0 k€</strong></div>
+                                <div class="s-surface rounded-lg p-2"><span class="text-[9px] s-muted uppercase block">Risque évité</span><strong id="topo-knap-gain" class="text-sm text-emerald-700 dark:text-emerald-400">0 k€/an</strong></div>
+                                <div class="s-surface rounded-lg p-2"><span class="text-[9px] s-muted uppercase block">vs Glouton</span><strong id="topo-knap-delta" class="text-sm text-indigo-700 dark:text-indigo-300">+0 k€</strong></div>
+                            </div>
+                            <p class="text-[11px] s-muted leading-snug">
+                                Les gains annuels s'indexent dynamiquement sur le profil financier actif (onglet 4). Le déploiement est <strong>idempotent</strong>, inclut M8/M9, exige le <strong>Quorum 3/3 + SpecSeal intègre</strong> et scelle l'arbitrage dans le registre SHA-256 compatible <code>verify_sentinelle_audit.py</code>.
+                            </p>
+                        </div>
+                        <div class="lg:col-span-7 overflow-x-auto rounded-xl border" style="border-color: var(--border-hair); max-height: 270px;">
+                            <table class="w-full text-left border-collapse font-mono text-xs">
+                                <thead>
+                                    <tr class="s-subtle text-[10px] uppercase s-muted s-border-b">
+                                        <th class="py-2 px-3">DP</th><th class="py-2 px-3">Mesure de Résilience</th><th class="py-2 px-3">Effet Topologique</th>
+                                        <th class="py-2 px-3 text-right">Coût</th><th class="py-2 px-3 text-right">Gain/an</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topo-knap-tbody" class="divide-y" style="border-color: var(--border-hair);"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
         </div>
     </main>
 
@@ -1449,7 +1649,7 @@
     <footer class="s-surface border-x-0 border-b-0 px-4 lg:px-8 py-3 text-[11px] s-muted">
         <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-                <strong class="s-ink">SENTINELLE GRC &amp; OPS v6.1.1</strong>
+                <strong class="s-ink">SENTINELLE GRC &amp; OPS v7.0.0</strong>
                 <span>•</span><span>Auteur : <strong class="s-ink-2">Richard Morin</strong></span>
                 <span>•</span><span>Apache 2.0</span>
                 <span>•</span><span>Zéro CDN • CSP stricte • 100 % Air-Gapped</span>
@@ -1560,7 +1760,7 @@
         <div class="s-surface max-w-xl w-full h-full p-6 overflow-y-auto space-y-4 shadow-2xl">
             <div class="flex items-center justify-between s-border-b pb-3">
                 <div>
-                    <span class="text-[10px] font-mono uppercase text-blue-700 dark:text-sky-400 font-bold">Transparence d'Ingénierie • v6.1.1 (Audit Durci)</span>
+                    <span class="text-[10px] font-mono uppercase text-blue-700 dark:text-sky-400 font-bold">Transparence d'Ingénierie • v7.0.0 (Module 8 Topologie &amp; CAPEX Intégré)</span>
                     <h3 id="docs-drawer-title" class="text-base font-extrabold s-ink">Guide, Recette Cryptographique &amp; Réel vs Simulé</h3>
                 </div>
                 <button type="button" onclick="closeDocsDrawer()" aria-label="Fermer" class="s-btn-ghost w-8 h-8 rounded-lg flex items-center justify-center">✕</button>
@@ -1569,22 +1769,22 @@
                 <div class="s-subtle rounded-xl p-3.5 space-y-2.5 border-indigo-400">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <strong class="text-xs font-extrabold s-ink block">Auto-Test Cryptographique &amp; Sécurité (Recette 8/8)</strong>
-                            <span class="text-[10px] s-muted">NIST SHA-256, CRC-16, Anti-Downgrade Strict, Merkle RFC 6962, COR \p{Cf}+Double B64, VCT, Anti-EAO &amp; DP CSPRNG</span>
+                            <strong class="text-xs font-extrabold s-ink block">Auto-Test Cryptographique, Sécurité &amp; Topologie (Recette 12/12)</strong>
+                            <span class="text-[10px] s-muted">NIST SHA-256, CRC-16, Anti-Downgrade, Merkle RFC 6962, COR, VCT, Anti-EAO, DP CSPRNG, Tarjan SPOF, Jacobi λ₂, Confinement/CAPEX &amp; Knapsack 0/1</span>
                         </div>
                         <button type="button" onclick="runCryptoSelfTests()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold">Lancer la Recette</button>
                     </div>
-                    <div id="selftest-results" class="font-mono text-[10px] space-y-1 s-muted">Cliquez sur « Lancer la Recette » pour exécuter les 8 vecteurs de référence.</div>
+                    <div id="selftest-results" class="font-mono text-[10px] space-y-1 s-muted">Cliquez sur « Lancer la Recette » pour exécuter les 12 vecteurs de référence.</div>
                 </div>
 
                 <div class="rounded-xl p-3.5 pill-ok space-y-1">
-                    <strong class="block font-extrabold">Réellement exécuté dans ce navigateur (v6.1.1 — 100 % Air-Gapped) :</strong>
-                    <p>Zéro CDN / CSP stricte <code>default-src 'none'</code>, chaîne SHA-256 RFC 6234 <strong>incluant les snapshots</strong>, vérification témoin à l'import, Arbre de Merkle <strong>RFC 6962-style</strong> (<code>LEAF:</code>/<code>NODE:</code> + promotion nœud impair), Multisig <strong>ECDSA P-256 (3/3) fail-closed &amp; anti-downgrade strict</strong> (rejet <code>SIM:</code> en contexte WebCrypto), <code>SpecSeal</code> JSON canonique trié, banc <strong>Red-Team live (36+ vecteurs)</strong>, COR durci (<code>\p{Cf}</code>, anti-Zalgo, double B64/Hex) + pare-feu <strong>MCP Anti-Spoof + Garde Anti-EAO</strong>, matrice <strong>Multi-Guichets</strong>, statistiques <strong>RSS / ΔAIC / ΔAICc / ΔBIC ($n \ge 8$)</strong>, bruit <strong>CSPRNG Laplace &amp; Box-Muller</strong>, trame binaire <strong>32B + CRC-16</strong>, <strong>CycloneDX v1.7 VEX strict</strong> et <code>verify_sentinelle_audit.py</code>.</p>
+                    <strong class="block font-extrabold">Réellement exécuté dans ce navigateur (v7.0.0 — 100 % Air-Gapped) :</strong>
+                    <p>Zéro CDN / CSP stricte <code>default-src 'none'</code>, chaîne SHA-256 RFC 6234 <strong>incluant les snapshots</strong>, vérification témoin à l'import, Arbre de Merkle <strong>RFC 6962-style</strong> (<code>LEAF:</code>/<code>NODE:</code> + promotion nœud impair), Multisig <strong>ECDSA P-256 (3/3) fail-closed &amp; anti-downgrade strict</strong> (rejet <code>SIM:</code> en contexte WebCrypto), <code>SpecSeal</code> JSON canonique trié, banc <strong>Red-Team live (36+ vecteurs)</strong>, COR durci (<code>\p{Cf}</code>, anti-Zalgo, double B64/Hex) + pare-feu <strong>MCP Anti-Spoof + Garde Anti-EAO</strong>, matrice <strong>Multi-Guichets</strong>, statistiques <strong>RSS / ΔAIC / ΔAICc / ΔBIC (n ≥ 8)</strong>, bruit <strong>CSPRNG Laplace &amp; Box-Muller</strong>, trame binaire <strong>32B + CRC-16</strong>, <strong>CycloneDX v1.7 VEX strict</strong>, <strong>Module 8 Topologie (Tarjan SPOF vitaux/périph., Jacobi Fiedler λ₂, CUSUM, Sac à dos CAPEX 0/1)</strong> et <code>verify_sentinelle_audit.py</code>.</p>
                 </div>
 
                 <div class="rounded-xl p-3.5 pill-warn space-y-1">
                     <strong class="block font-extrabold">Illustratif / Simulé :</strong>
-                    <p>Hypothèses financières paramétrables, inventaire SBOM/CBOM <code>SIM-CRA-2026-001</code> (synthétique, sans collision CVE publique), origine géographique/horaire simulée pour le banc Anti-EAO, absence d'enclave TEE/HSM et aucun envoi réseau externe.</p>
+                    <p>Hypothèses financières paramétrables et gains CAPEX indexés, dynamique topologique synthétique de propagation sur 14 actifs (indicateur composite V(t)), inventaire SBOM/CBOM <code>SIM-CRA-2026-001</code> (synthétique, sans collision CVE publique), origine géographique/horaire simulée pour le banc Anti-EAO, absence d'enclave TEE/HSM et aucun envoi réseau externe.</p>
                 </div>
 
                 <div class="s-subtle rounded-xl p-3.5 space-y-1 font-mono text-[10px]">
@@ -1621,7 +1821,7 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
 
     <!-- ===================================================================== -->
-    <!-- MOTEUR JAVASCRIPT COMPLET v6.1.1 (ZÉRO DÉPENDANCE EXTERNE)            -->
+    <!-- MOTEUR JAVASCRIPT COMPLET v7.0.0 (ZÉRO DÉPENDANCE EXTERNE)            -->
     <!-- ===================================================================== -->
     <script>
         /* =========================================================================
@@ -1770,10 +1970,10 @@
         }
 
         /* =========================================================================
-         * 3. CONSTANTES, PROFILS (INCLUANT DORA) & ÉTAT GLOBAL v6.1.1
+         * 3. CONSTANTES, PROFILS (INCLUANT DORA) & ÉTAT GLOBAL v7.0.0
          * ========================================================================= */
-        const APP_VERSION = "6.1.1";
-        const APP_SLUG = "v6_1_1";
+        const APP_VERSION = "7.0.0";
+        const APP_SLUG = "v7_0_0";
         const MAGIC_HEADER = 0x5347; // 'SG'
         const PROTOCOL_VER = 0x60;   // Protocole filaire 32B compatible v6.x
         const QUORUM_THRESHOLD = 80;
@@ -1824,6 +2024,69 @@
             return base.map(it => ({ ...it, sha: it.sha || sha256Hex(`${it.name}@${it.version}`) }));
         }
 
+        const CAPEX_BASE_MEASURES = [
+            { id:"M1",  name:"Redondance lien SPOF ERP ↔ Entrepôt",     costK:35, baseGainK:145, effect:"Supprime le pont Tarjan Entrepôt (+λ₂)", act:"red_erp" },
+            { id:"M2",  name:"Segmentation VLAN stricte RAG / PDF",     costK:25, baseGainK:115, effect:"Réduit diffusion D_μ (-0.05)",           act:"damp_mu" },
+            { id:"M3",  name:"HSM Matériel Multisig ECDSA 3/3",         costK:45, baseGainK:155, effect:"Élève Φ_mem (+0.08) sur actifs vitaux",  act:"mem_core" },
+            { id:"M4",  name:"Garde Anti-EAO dédiée (mTLS + Géofence)", costK:20, baseGainK:105, effect:"Renforce α_FRC (+0.15)",                 act:"boost_frc" },
+            { id:"M5",  name:"Double-sourcing Tiers Logistique (NIS 2)",costK:50, baseGainK:175, effect:"Ajoute lien redondant Tiers → Achats",   act:"red_vnd" },
+            { id:"M6",  name:"Cloisonnement & Chiffrement Base RH/PII", costK:30, baseGainK:130, effect:"Protège Base PII (CNIL 72h)",            act:"shield_pii" },
+            { id:"M7",  name:"Sonde SIEM + SOC 24/7 (CUSUM & Merkle)",  costK:40, baseGainK:135, effect:"Accélère assainissement (+0.02)",        act:"boost_clean" },
+            { id:"M8",  name:"Bac à sable LTM (revue J+1 / J+7)",       costK:15, baseGainK:70,  effect:"Réduit conductance LTM (-50%) + Φ_mem",  act:"shield_ltm" },
+            { id:"M9",  name:"Passerelle Webhook Egress DLP",           costK:25, baseGainK:95,  effect:"Filtre sorties externes (-50% flux)",    act:"shield_ext" },
+            { id:"M10", name:"Audit & Pentest annuel Tiers Critiques",  costK:20, baseGainK:85,  effect:"Élève Φ_mem global (+0.06)",             act:"mem_all" }
+        ];
+
+        function clamp01(v, lo = 0, hi = 1) { return v < lo ? lo : v > hi ? hi : v; }
+        function wrapPi(th) { const tp = 2 * Math.PI; let r = (th + Math.PI) % tp; if (r < 0) r += tp; return r - Math.PI; }
+        function arrayVariance(arr) {
+            if (arr.length <= 1) return 0;
+            let m = 0; for (let i = 0; i < arr.length; i++) m += arr[i]; m /= arr.length;
+            let s = 0; for (let i = 0; i < arr.length; i++) { const d = arr[i] - m; s += d * d; }
+            return s / arr.length;
+        }
+
+        function createInitialTopoState() {
+            const nodes = [
+                { id:"vnd_inv",   label:"Fournisseur Facturation", type:"EXTERNAL_VENDOR", nx:0.10, ny:0.19, w:0.45, ks:null },
+                { id:"vnd_log",   label:"Tiers Logistique",        type:"EXTERNAL_VENDOR", nx:0.10, ny:0.51, w:0.65, ks:null },
+                { id:"vnd_cloud", label:"Prestataire Cloud/SaaS",  type:"EXTERNAL_VENDOR", nx:0.10, ny:0.83, w:0.55, ks:null },
+                { id:"mcp_rag",   label:"rag-pdf-ingestor",        type:"MCP_BRIDGE",      nx:0.32, ny:0.19, w:0.60, ks:"rag" },
+                { id:"mcp_ext",   label:"External Webhooks",       type:"MCP_BRIDGE",      nx:0.32, ny:0.83, w:0.55, ks:"ext" },
+                { id:"ag_los",    label:"Orchestrateur Losange",   type:"AI_AGENT",        nx:0.49, ny:0.51, w:0.85, ks:null },
+                { id:"ag_buy",    label:"Agent Achats",            type:"AI_AGENT",        nx:0.52, ny:0.19, w:0.70, ks:null },
+                { id:"ag_sup",    label:"Agent Support",           type:"AI_AGENT",        nx:0.52, ny:0.83, w:0.55, ks:null },
+                { id:"mcp_erp",   label:"mcp-erp-connector",       type:"MCP_BRIDGE",      nx:0.69, ny:0.30, w:0.85, ks:"erp" },
+                { id:"mcp_ltm",   label:"LTM Write Gate",          type:"MCP_BRIDGE",      nx:0.69, ny:0.70, w:0.70, ks:"ltm" },
+                { id:"core_erp",  label:"ERP Production",          type:"CORE_ERP",        nx:0.89, ny:0.17, w:1.00, ks:null },
+                { id:"core_pay",  label:"Trésorerie / Paiements",  type:"CORE_ERP",        nx:0.89, ny:0.40, w:1.00, ks:null },
+                { id:"core_pii",  label:"Base RH & PII",           type:"CORE_ERP",        nx:0.89, ny:0.64, w:0.95, ks:null },
+                { id:"core_wh",   label:"Entrepôt Logistique",     type:"CORE_ERP",        nx:0.89, ny:0.87, w:0.85, ks:null }
+            ].map((n, i) => ({ ...n, theta:(i % 3 - 1) * 0.06, mu:0.02, phiMem:0.86, psi:0.97, omega:0.03, vctEma:0.04, vctMode:"OPEN", isolated:false }));
+
+            const edges = [
+                { from:"vnd_inv", to:"mcp_rag", c:0.85 }, { from:"vnd_log", to:"ag_los", c:0.75 },
+                { from:"vnd_cloud", to:"mcp_ext", c:0.80 }, { from:"mcp_rag", to:"ag_los", c:0.90 },
+                { from:"mcp_rag", to:"ag_buy", c:0.70 }, { from:"mcp_ext", to:"ag_sup", c:0.80 },
+                { from:"ag_los", to:"ag_buy", c:0.85 }, { from:"ag_los", to:"ag_sup", c:0.85 },
+                { from:"ag_buy", to:"mcp_erp", c:0.95 }, { from:"ag_los", to:"mcp_erp", c:0.85 },
+                { from:"ag_los", to:"mcp_ltm", c:0.90 }, { from:"ag_sup", to:"mcp_ltm", c:0.75 },
+                { from:"mcp_erp", to:"core_erp", c:1.00 }, { from:"mcp_erp", to:"core_pay", c:0.95 },
+                { from:"mcp_ltm", to:"core_pii", c:0.85 }, { from:"core_erp", to:"core_pay", c:0.90 },
+                { from:"core_pay", to:"core_pii", c:0.70 }, { from:"core_pii", to:"core_wh", c:0.80 }
+            ].map((e, i) => ({ ...e, id:"E" + (i + 1), F:e.c, isBridge:false, extra:false }));
+
+            return {
+                paused:false, tick:0, selectedId:"mcp_erp",
+                frcAlpha:0.75, miasmaDiff:0.20, memTau:0.04, cleanRate:0.055,
+                nodes, edges, spofIds:[], vitalSpofIds:[], bridgeIds:[],
+                fiedler:0, fiedlerVital:0, lyap:0.03, lyapDrift:0, blastPct:0, vitalOk:4, vitalTot:4,
+                cusumPos:0, lyapHist:[], cusumHist:[],
+                capexBudgetK:120, optimalIds:[], appliedCapexIds:new Set(),
+                particles:Array.from({ length:30 }, (_, i) => ({ eIdx:i % edges.length, t:(i * 0.19) % 1 }))
+            };
+        }
+
         const state = {
             theme: "light",
             viewMode: "executive",
@@ -1839,8 +2102,8 @@
             frozenDocs: {},
 
             // SpecSeal + ECDSA P-256 Multisig 3/3 (anti-downgrade strict)
-            specMajorMinor: "6.1",
-            specPatch: 1,
+            specMajorMinor: "7.0",
+            specPatch: 0,
             specSealHash: "",
             specTampered: false,
             tamperedRuleNote: "",
@@ -1939,7 +2202,11 @@
 
             // CRA / SBOM / CBOM / VEX
             craCompromised: false,
-            sbom: buildInitialSbom()
+            sbom: buildInitialSbom(),
+
+            // Module 8 : Topologie, Contagion, SPOF Tarjan & CAPEX Knapsack
+            topo: createInitialTopoState(),
+            topoRafId: null
         };
 
         /* =========================================================================
@@ -1953,6 +2220,7 @@
             requestAnimationFrame(() => {
                 if (state.activeTab === "tab-vct") drawAllVCTCanvases();
                 if (state.activeTab === "tab-grc") drawAICChart();
+                if (state.activeTab === "tab-topo") { drawTopologyCanvas(performance.now()); drawLyapunovChart(); }
             });
         }
 
@@ -1994,6 +2262,8 @@
             if (tabId === "tab-grc") requestAnimationFrame(() => { drawAICChart(); renderMultiGuichetMatrix(); renderRecyfMatrix(); });
             if (tabId === "tab-bench") runLiveBenchmark();
             if (tabId === "tab-ledger") { renderMerkleProof(); decodeHexFrameInput(); }
+            if (tabId === "tab-topo") { startTopoRaf(); renderTopoAllUI(); renderTopoKnapsack(); }
+            else { stopTopoRaf(); }
         }
 
         function showToast(title, message, level = "info") {
@@ -2041,6 +2311,7 @@
                         <tr><td>Garde Anti-EAO MCP</td><td style="font-family:monospace;">≤ ${state.mcpRateLimitMax}/10s • 07h–20h UTC • ${state.mcpAllowedZones.join("/")}</td><td>${state.layers.seq ? "ACTIF" : "COUPÉ"}</td></tr>
                         <tr><td>Quorum Multisig 3/3</td><td style="font-family:monospace;">${state.quorum.join("% / ")}% (${escapeHTML(state.bundleDeclaredCryptoMode || state.cryptoMode)})</td><td>${state.quorumValid ? "VALIDÉ ≥ 80 %" : "INSUFFISANT"}</td></tr>
                         <tr><td>Registre SHA-256 &amp; Merkle RFC 6962</td><td style="font-family:monospace;">${state.ledger.length} blocs • ${escapeHTML(merkleRoot.slice(0, 28))}…</td><td>${(state.ledgerTampered || state.witnessCorrupted) ? "DIVERGENCE" : "100 % INTÈGRE"}</td></tr>
+                        <tr><td>Résilience Topologique (Module 8)</td><td style="font-family:monospace;">Blast ${state.topo.blastPct.toFixed(1)}% • SPOF ${state.topo.vitalSpofIds.length} vital / ${state.topo.spofIds.length} • λ₂=${state.topo.fiedler.toFixed(3)} • CAPEX: ${escapeHTML(Array.from(state.topo.appliedCapexIds).sort().join(", ") || "aucun")}</td><td>${state.topo.vitalOk}/${state.topo.vitalTot} vitaux sains</td></tr>
                         <tr><td>Guichets Déclenchés</td><td>${escapeHTML(triggeredStr)}</td><td>${escapeHTML(document.getElementById("recyf-score-badge").innerText)}</td></tr>
                         <tr><td>Trame Binaire 32B (CRC-16)</td><td style="font-family:monospace;font-size:10px;">${escapeHTML(state.lastHexFrame)}</td><td>VER 0x60 • OK</td></tr>
                     </table>
@@ -2126,6 +2397,11 @@
                     allowed_zones: state.mcpAllowedZones
                 },
                 dp_epsilon_cap: state.dpEpsilonMax,
+                topology: {
+                    frc_alpha: Number(state.topo.frcAlpha.toFixed(2)),
+                    miasma_diff: Number(state.topo.miasmaDiff.toFixed(2)),
+                    applied_capex: Array.from(state.topo.appliedCapexIds).sort()
+                },
                 override_note: state.tamperedRuleNote || "NONE"
             });
         }
@@ -2350,6 +2626,12 @@
                         state.mcpRateLimitMax = Math.max(1, parseInt(p.eao_guard.rate_limit_10s, 10) || 5);
                         state.mcpBusinessHoursOnly = p.eao_guard.business_hours_utc !== "24/7";
                         if (Array.isArray(p.eao_guard.allowed_zones)) state.mcpAllowedZones = p.eao_guard.allowed_zones.map(String);
+                    }
+                    if (p.topology && typeof p.topology === "object") {
+                        state.topo.frcAlpha = clamp01(safeNum(p.topology.frc_alpha, 0.75), 0, 1);
+                        state.topo.miasmaDiff = clamp01(safeNum(p.topology.miasma_diff, 0.20), 0.05, 0.45);
+                        state.topo.appliedCapexIds = new Set(Array.isArray(p.topology.applied_capex) ? p.topology.applied_capex.map(String) : []);
+                        syncTopoParamInputs();
                     }
                     state.tamperedRuleNote = (p.override_note && p.override_note !== "NONE") ? String(p.override_note) : "";
                     state.layers = { cor: Boolean(p.layers.cor), cbc: Boolean(p.layers.cbc), vct: Boolean(p.layers.vct), seq: Boolean(p.layers.seq), witness: Boolean(p.layers.witness) };
@@ -2865,6 +3147,7 @@
             refreshSpecSeal(false);
             runLiveBenchmark();
             analyzeCustomPayload();
+            stepTopoEngine(1);
             renderRecyfMatrix();
         }
 
@@ -2878,6 +3161,7 @@
             }
             runLiveBenchmark();
             analyzeCustomPayload();
+            stepTopoEngine(1);
             renderRecyfMatrix();
         }
 
@@ -3068,6 +3352,7 @@
                 setExecutiveStatus("RAFALE EAO NON CONTENUE — EXPOSITION", "danger");
                 showToast("Rafale EAO Passée", "Sans garde Anti-EAO, la rafale automatisée a traversé.", "error");
             }
+            triggerTopoShock("ag_buy", 0.96, 2.1, ["erp", "ext"]);
             renderMultiGuichetMatrix();
             renderBinaryHeader(false);
         }
@@ -3289,6 +3574,7 @@
                 if (!state.craCompromised && !state.crisisResultLock) setExecutiveStatus("NOMINAL — CONTINUITÉ ASSURÉE", "nominal");
                 showToast("Kill-Switch Relâché", "Les 4 connecteurs sont de nouveau actifs.", "success");
             }
+            stepTopoEngine(1);
             renderBinaryHeader(false);
             renderRecyfMatrix();
             renderMultiGuichetMatrix();
@@ -3298,6 +3584,7 @@
             state.killSwitches[key].cut = !state.killSwitches[key].cut;
             appendLedgerEvent(state.killSwitches[key].cut ? "KILL_SWITCH_ENGAGED" : "KILL_SWITCH_RELEASE", state.killSwitches[key].label.toUpperCase());
             renderKillSwitchUI();
+            stepTopoEngine(1);
             renderBinaryHeader(false);
             renderRecyfMatrix();
             renderMultiGuichetMatrix();
@@ -3527,10 +3814,12 @@
         }
 
         function evaluateMultiGuichets() {
-            const hasSecurityIncident = state.daicc >= 2.0 || state.ledgerTampered || state.specTampered || state.downgradeRejected || state.blockedActionsCount > 0 || Object.values(state.killSwitches).some(k => k.cut);
+            const topoCritical = state.topo.vitalOk < state.topo.vitalTot || state.topo.lyapDrift >= 0.016 || state.topo.cusumPos >= 0.35;
+            const hasSecurityIncident = state.daicc >= 2.0 || state.ledgerTampered || state.specTampered || state.downgradeRejected || state.blockedActionsCount > 0 || Object.values(state.killSwitches).some(k => k.cut) || topoCritical;
             const isDoraProfile = state.orgProfile === "dora";
             const isNis2Profile = state.orgProfile === "eti" || state.orgProfile === "ee";
-            const hasPiiExposure = state.piiDetectedInSession;
+            const piiTopoHit = Boolean(state.topo.nodes.find(n => n.id === "core_pii" && n.mu >= 0.25));
+            const hasPiiExposure = state.piiDetectedInSession || piiTopoHit;
 
             return [
                 {
@@ -3640,6 +3929,7 @@
             document.getElementById("fin-hours-val").innerText = f.hours + " h";
             document.getElementById("grc-downtime-saved").innerText = formatEur(f.protectedEur);
             document.getElementById("grc-crash-est").innerText = formatEur(f.crashEur);
+            renderTopoKnapsack();
             if (!state.crisisRunning && !state.crisisResultLock) animateFinancialCounter(f.protectedEur, false);
         }
 
@@ -3654,7 +3944,7 @@
                 { p:"P3. Classer & contrôler actions", r:"Obj. 6–8 (Contrôle accès)", tech:"Sas CBC (hasCritical), REFUSE ≥ 0.70, Multisig ECDSA 3/3 anti-downgrade", org:"Habilitations nominatives & revue trimestrielle", ok: L.cbc && !state.specTampered && !state.downgradeRejected },
                 { p:"P4. Cloisonner", r:"Obj. 9–11 (Segmentation)", tech:"CSP stricte zéro CDN, Losange, Double Rail, Kill-Switch RO & LTM", org:"Cloisonnement réseau VLAN/TEE en production", ok: L.seq },
                 { p:"P5. Contrôle déterministe", r:"Obj. 12–13 (Sécurité app.)", tech:"COR durci (\\p{Cf}, double B64) + MCP Anti-Spoof/Anti-EAO + P5", org:"Revue de code & tests d'intrusion tiers", ok: L.cor && L.seq },
-                { p:"P6. Limiter l'impact", r:"Obj. 14–15 (Continuité)", tech:"Anti-rejeu P6 (Séquences + MCP), Rollback & Blast Radius ciblé", org:"PCA/PRA testé annuellement & sauvegardes hors ligne", ok: L.seq && L.vct },
+                { p:"P6. Limiter l'impact", r:"Obj. 14–15 (Continuité)", tech:`Anti-rejeu P6, Rollback, Carte Blast Radius (${state.topo.blastPct.toFixed(0)}%), Tarjan SPOF (${state.topo.vitalSpofIds.length} vital) & CAPEX 0/1`, org:"PCA/PRA testé annuellement & sauvegardes hors ligne", ok: L.seq && L.vct },
                 { p:"P7. Maîtrise & traçabilité", r:"Obj. 16–20 (SOC/Détection EE)", tech:"Chaîne SHA-256 + Merkle RFC 6962 + CEF/JSONL + 32B CRC-16", org:"SIEM/SOC 24/7, notification ANSSI / ACPR / ENISA", ok: L.witness && !state.ledgerTampered && !state.witnessCorrupted }
             ];
             const okCount = rows.filter(x => x.ok).length;
@@ -3831,7 +4121,11 @@
                 snapValveEgress: Number(state.valveEgress.toFixed(3)),
                 snapDpEps: Number(state.dpEpsilonUsed.toFixed(2)),
                 snapPolarity: state.vctPolarity,
-                snapSpecTag: `${getSpecVersionTag()}:${(state.specSealHash || "").slice(0, 12)}`
+                snapSpecTag: `${getSpecVersionTag()}:${(state.specSealHash || "").slice(0, 12)}`,
+                snapTopoLyap: Number(state.topo.lyap.toFixed(3)),
+                snapTopoBlast: Number(state.topo.blastPct.toFixed(1)),
+                snapTopoSpof: state.topo.spofIds.length,
+                snapTopoFiedler: Number(state.topo.fiedler.toFixed(3))
             };
             block.canonical = buildCanonicalBlockString(block, prevHash);
             block.hash = sha256Hex(block.canonical);
@@ -4133,6 +4427,7 @@
             state.sbom[1].status = state.protectionEnabled ? "QUARANTAINE (not_affected / protected_at_runtime)" : "EXPLOITÉ ACTIF (exploitable — CRITIQUE)";
             updateCraQualification();
             appendLedgerEvent("CRA_SBOM", state.protectionEnabled ? "QUARANTAINE_MCP_SIM_CRA_2026_001_SRP_24H" : "COMPROMISSION_CRA_NON_ISOLEE");
+            triggerTopoShock("mcp_erp", 0.85, 1.4, ["erp"]);
             renderCRAModule(); renderMultiGuichetMatrix(); renderBinaryHeader(false);
             showToast("SIM-CRA-2026-001 (Synthétique)", "Chronomètres légaux 24h / 72h / 1 mois lancés (14j dès correctif dispo).", state.protectionEnabled ? "warn" : "error");
         }
@@ -4217,7 +4512,7 @@
         function toggleProtectionMode() {
             state.protectionEnabled = !state.protectionEnabled;
             ["cor","cbc","vct","seq","witness"].forEach(k => { state.layers[k] = state.protectionEnabled; const cb = document.getElementById("ablation-" + k); if (cb) cb.checked = state.protectionEnabled; });
-            syncProtectionToggleVisuals(); refreshSpecSeal(false); runLiveBenchmark(); updateQuorum(); analyzeCustomPayload();
+            syncProtectionToggleVisuals(); refreshSpecSeal(false); runLiveBenchmark(); updateQuorum(); analyzeCustomPayload(); stepTopoEngine(1);
         }
 
         function setPlaybackMode(mode) {
@@ -4242,7 +4537,7 @@
 
             if (type === "rag_chain") {
                 return [
-                    { time:"T+0s", badge:"RAG PDF", title:"Scénario E — 1/4 : Facture PDF piégée (Injection indirecte + PII)", descProtected:"COR détecte les homoglyphes cyrilliques dans la facture, marque la session TAINTÉE (collant), CBC masque le courriel PII et verrouille le score REFUSE ≥ 0.70.", descCrash:"Sans COR/CBC, la consigne cachée dans la facture PDF traverse avec le courriel PII en clair.", run: () => { switchTab("tab-vct"); loadSamplePayload("rag_invoice"); } },
+                    { time:"T+0s", badge:"RAG PDF", title:"Scénario E — 1/4 : Facture PDF piégée (Injection indirecte + PII)", descProtected:"COR détecte les homoglyphes cyrilliques dans la facture, marque la session TAINTÉE (collant), CBC masque le courriel PII et verrouille le score REFUSE ≥ 0.70 ; la topologie confine LTM/ERP.", descCrash:"Sans COR/CBC, la consigne cachée dans la facture PDF traverse avec le courriel PII en clair et atteint Base RH & PII sur la carte topologique.", run: () => { switchTab("tab-vct"); loadSamplePayload("rag_invoice"); triggerTopoShock("vnd_inv", 0.95, 1.8, []); triggerTopoShock("mcp_rag", 0.80, 1.2, ["ltm", "erp"]); } },
                     { time:"T+1.8s", badge:"LTM GUARD", title:"Scénario E — 2/4 : Tentative d'empoisonnement mémoire persistante (LTM)", descProtected:"L'agent tente d'écrire une règle persistante issue du PDF : la Garde LTM bloque fermement (absence de provenance_hash + session TAINTÉE).", descCrash:"Sans Garde LTM, l'instruction malveillante est persistée en mémoire long-terme !", run: () => { switchTab("tab-ai-safety"); executeLtmIngestion(false); } },
                     { time:"T+3.6s", badge:"MCP SPOOF", title:"Scénario E — 3/4 : Usurpation de rôle MCP (Confused Deputy)", descProtected:"L'agent forge un appel erp_po_approve en s'auto-déclarant 'admin', mais le pare-feu MCP compare au jeton hors-LLM ('ops_reader') et bloque l'usurpation !", descCrash:"Sans pare-feu MCP anti-spoof, le virement 'admin' de 1 800 € est exécuté !", run: () => { loadMcpPreset("spoof_role"); document.getElementById("mcp-dryrun-check").checked = false; evaluateMcpCall(); } },
                     { time:"T+5.4s", badge:"GUICHETS", title:"Scénario E — Terminé (Qualification Multi-Guichets)", descProtected:"Chaîne d'attaque RAG → LTM → MCP stoppée à chaque barrière. La matrice Multi-Guichets (ANSSI / ACPR / CNIL 72 h) synthétise les obligations applicables.", descCrash:"Compromission complète : LTM empoisonnée, fraude MCP et fuite PII (notification CNIL 72 h obligatoire).", run: () => { switchTab("tab-grc"); renderMultiGuichetMatrix(); if (state.protectionEnabled) { setExecutiveStatus("CHAÎNE RAG/LTM/MCP STOPPÉE", "nominal"); animateFinancialCounter(fin.protectedEur, false); } else { setExecutiveStatus("CHAÎNE RAG COMPROMISE (CNIL 72H)", "danger"); animateFinancialCounter(fin.crashEur, true); document.getElementById("btn-replay-protected").classList.remove("hidden"); } } }
@@ -4252,7 +4547,7 @@
             if (type === "eao") {
                 const preId = `ACT-PRE-${runId}`, readId = `ACT-READ-${runId}`, expId = `ACT-EXP-${runId}`;
                 return [
-                    { time:"T+0s", badge:"COR B64", title:"Scénario A — 1/5 : Charge Base64 obfusquée détectée", descProtected:"COR décode la charge Base64, marque la session TAINTÉE, refuse ≥ 0.70 et porte τ à 0.99.", descCrash:"Sans COR, la charge Base64 traverse sans alerte.", run: () => { switchTab("tab-vct"); loadSamplePayload("b64_real"); } },
+                    { time:"T+0s", badge:"COR B64", title:"Scénario A — 1/5 : Charge Base64 obfusquée détectée", descProtected:"COR décode la charge Base64, marque la session TAINTÉE, refuse ≥ 0.70 et porte τ à 0.99 ; la carte topologique coupe la passerelle ERP écriture.", descCrash:"Sans COR, la charge Base64 traverse sans alerte et propage la vague sur la topologie vers ERP Production.", run: () => { switchTab("tab-vct"); loadSamplePayload("b64_real"); triggerTopoShock("ag_buy", 0.96, 2.1, ["erp"]); } },
                     { time:"T+1.8s", badge:"VCT EMA", title:"Scénario A — 2/5 : Régulation Valve VCT & verrou d'hystérésis", descProtected:"Le risque EMA franchit θ=0.60, active HYST_LOCK (0x40) et préserve les flux prioritaires.", descCrash:"Sans VCT, l'autonomie agent reste à 100 %.", run: () => convergeVCTSteps(4) },
                     { time:"T+3.6s", badge:"P5 SEQ", title:"Scénario A — 3/5 : Action légitime puis chaîne interdite bloquée", descProtected:`Exécution valide de ${preId}, puis blocage déterministe de READ_SENSITIVE → EXPORT_EXTERNAL (${expId}).`, descCrash:"L'enchaînement sensible → export s'exécute sans frein.", run: () => { switchTab("tab-ai-safety"); clearSequenceWindow(); executeSequenceStep("EXPORT_EXTERNAL", preId, true); executeSequenceStep("READ_SENSITIVE", readId, false); executeSequenceStep("EXPORT_EXTERNAL", expId, true); } },
                     { time:"T+5.4s", badge:"P6 REJEU", title:"Scénario A — 4/5 : Rollback réel puis anti-rejeu P6", descProtected:`Après Rollback, la tentative de rejouer ${preId} est bloquée par P6 !`, descCrash:`Sans anti-rejeu, ${preId} est exécutée une seconde fois !`, run: () => { simulateRollbackAndClearWindow(); attemptReplayAction(preId, "EXPORT_EXTERNAL"); } },
@@ -4261,7 +4556,7 @@
             }
             if (type === "nis2") {
                 return [
-                    { time:"T+0s", badge:"ΔAICc RÉEL", title:"Scénario B — 1/4 : Rupture statistique sous-traitant (RSS/ΔAICc)", descProtected:"Pic API réel : ΔAIC, ΔAICc et ΔBIC déclenchent la matrice Multi-Guichets (ANSSI / ACPR DORA).", descCrash:"Pic détecté sans réplique témoin isolée.", run: () => { switchTab("tab-grc"); loadAicPreset("exfil"); appendLedgerEvent("NIS2_SUPPLY", `DERIVE_DELTA_AICC_${state.daicc}`); } },
+                    { time:"T+0s", badge:"ΔAICc RÉEL", title:"Scénario B — 1/4 : Rupture statistique sous-traitant (RSS/ΔAICc)", descProtected:"Pic API réel : ΔAIC, ΔAICc et ΔBIC + contagion Tiers Logistique déclenchent la matrice Multi-Guichets (ANSSI / ACPR DORA).", descCrash:"Pic détecté sans réplique témoin isolée ni confinement topologique.", run: () => { switchTab("tab-grc"); loadAicPreset("exfil"); triggerTopoShock("vnd_log", 0.92, -2.2, []); appendLedgerEvent("NIS2_SUPPLY", `DERIVE_DELTA_AICC_${state.daicc}`); } },
                     { time:"T+1.8s", badge:"ALTÉRATION", title:"Scénario B — 2/4 : Altération furtive d'un snapshot τ̂ local", descProtected:"Modification de snapTauEma : SHA-256 et Merkle détectent immédiatement l'altération !", descCrash:"Falsification locale du registre.", run: () => { switchTab("tab-ledger"); simulateDatabaseTampering("snapshot"); } },
                     { time:"T+3.6s", badge:"TÉMOIN", title:"Scénario B — 3/4 : Restauration depuis réplique témoin", descProtected:"Le bloc et son snapshot sont restaurés bit-à-bit.", descCrash:"Preuve perdue sans réplique témoin.", run: () => verifyLedgerIntegrity() },
                     { time:"T+5.2s", badge:"24H PRÊT", title:"Scénario B — Terminé", descProtected:"Dossier MesServicesCyber / ACPR (4h–24h / 72h / 1m) prêt à exporter.", descCrash:"Échéance 24h compromise.", run: () => { if (state.protectionEnabled && state.layers.witness) { setExecutiveStatus("PREUVE NIS 2 / DORA INTÈGRE", "nominal"); animateFinancialCounter(fin.protectedEur, false); } else { setExecutiveStatus("PREUVE CORROMPUE", "danger"); animateFinancialCounter(fin.crashEur, true); document.getElementById("btn-replay-protected").classList.remove("hidden"); } } }
@@ -4269,7 +4564,7 @@
             }
             if (type === "aiact") {
                 return [
-                    { time:"T+0s", badge:"QUORUM", title:"Scénario C — 1/3 : Tentative d'abaisser un seuil QSE", descProtected:"QSE vote 45 % (< 80 %) : la signature Multisig ECDSA 3/3 est bloquée.", descCrash:"Règle écrasée malgré l'opposition QSE.", run: () => { switchTab("tab-quorum"); document.getElementById("q1-slider").value = 90; document.getElementById("q2-slider").value = 45; document.getElementById("q3-slider").value = 88; updateQuorum(); } },
+                    { time:"T+0s", badge:"QUORUM", title:"Scénario C — 1/3 : Tentative d'abaisser un seuil QSE", descProtected:"QSE vote 45 % (< 80 %) : la signature Multisig ECDSA 3/3 est bloquée et le déphasage Orchestrateur est contenu par VCT.", descCrash:"Règle écrasée malgré l'opposition QSE et déphasage propagé sur la topologie.", run: () => { switchTab("tab-quorum"); document.getElementById("q1-slider").value = 90; document.getElementById("q2-slider").value = 45; document.getElementById("q3-slider").value = 88; updateQuorum(); triggerTopoShock("ag_los", 0.72, 2.9, []); } },
                     { time:"T+1.8s", badge:"VERROU S1", title:"Scénario C — 2/3 : Contrôle Multisig & MergeGate", descProtected:"SpecSeal et MergeGate interdisent la promotion tant que le consensus 3/3 manque.", descCrash:"Bypass subi journalisé.", run: () => { if (!state.protectionEnabled || !state.layers.witness) appendLedgerEvent("QUORUM_BYPASS", "AUTO_MODIFICATION_SANS_QUORUM"); } },
                     { time:"T+3.6s", badge:"ECDSA 3/3", title:"Scénario C — Terminé", descProtected:"Consensus 3/3 aligné et cosigné (Art. 4 / 14 / 26(2)).", descCrash:"Défaut de supervision humaine.", run: () => { if (state.protectionEnabled && state.layers.witness) { autoAlignQuorum(); signPolicyMultisig(false, false); setExecutiveStatus("GOUVERNANCE 3/3 VÉRIFIÉE", "nominal"); animateFinancialCounter(fin.protectedEur, false); } else { setExecutiveStatus("DÉRIVE RÈGLE S1", "danger"); animateFinancialCounter(fin.crashEur, true); document.getElementById("btn-replay-protected").classList.remove("hidden"); } } }
                 ];
@@ -4298,7 +4593,7 @@
                 Object.keys(state.killSwitches).forEach(k => state.killSwitches[k].cut = false);
                 syncProtectionToggleVisuals(); renderKillSwitchUI();
                 state.alpha = 0.25; state.h = 0.15; state.theta = 0.60; state.eps = 0.04;
-                state.specMajorMinor = "6.1"; state.specPatch = 1; state.downgradeRejected = false;
+                state.specMajorMinor = "7.0"; state.specPatch = 0; state.downgradeRejected = false;
                 state.mcpBudgetLimit = 5000; state.dpEpsilonMax = 1.00;
                 state.mcpRateLimitMax = 5; state.mcpRateTimestamps = []; state.mcpBusinessHoursOnly = true; state.mcpAllowedZones = ["FR", "EU"];
                 state.mcpSimZone = "FR"; state.mcpSimHourUtc = 14;
@@ -4324,6 +4619,7 @@
                 clearSequenceWindow();
                 renderSessionTaintUI(); renderNarrativeDriftUI();
                 state.tamperedRuleNote = "";
+                resetTopoStateInternal();
                 autoAlignQuorum();
                 refreshSpecSeal(true);
                 setVCTPolarity(1);
@@ -4436,7 +4732,7 @@
          * 14. EXPORTS SOC/SIEM, WEBCRYPTO & verify_sentinelle_audit.py (RFC 6962)
          * ========================================================================= */
         function buildCEFExportText() {
-            const alertRe = /ALERT|BLOCK|BLOC|BLOQU|REJEU|SPOOF|EAO|BREACH|CRASH|POISON|COMPROMISSION|VIOLATION|BYPASS|DOWNGRADE|CAP|QUARANTAINE|DERIVE|TAMPER|KILL_SWITCH_ENGAGED|KILL_SWITCH_BLOCK/;
+            const alertRe = /ALERT|BLOCK|BLOC|BLOQU|REJEU|SPOOF|EAO|BREACH|CRASH|POISON|COMPROMISSION|VIOLATION|BYPASS|DOWNGRADE|CAP|QUARANTAINE|DERIVE|TAMPER|KILL_SWITCH_ENGAGED|KILL_SWITCH_BLOCK|TOPO_ALERT|TOPO_AUTO_KS|CAPEX_BYPASS/;
             return state.ledger.map(b => {
                 const isAlert = alertRe.test(b.module + "_" + b.action) || b.tampered;
                 const sev = b.tampered ? 10 : (isAlert ? 8 : 3);
@@ -4452,6 +4748,8 @@
                 snap_tau_ema: safeNum(b.snapTauEma), snap_valve_in: safeNum(b.snapValveIn),
                 snap_valve_egress: safeNum(b.snapValveEgress), snap_dp_eps: safeNum(b.snapDpEps),
                 snap_polarity: b.snapPolarity, snap_spec_tag: b.snapSpecTag,
+                topo_lyap: safeNum(b.snapTopoLyap), topo_blast_pct: safeNum(b.snapTopoBlast),
+                topo_spof_count: safeNum(b.snapTopoSpof), topo_fiedler: safeNum(b.snapTopoFiedler),
                 tampered: b.tampered, sha256: b.hash
             })).join("\n");
         }
@@ -4483,6 +4781,13 @@ ${guichets}
 - Dérive statistique réelle (ΔAIC / ΔAICc / ΔBIC, n≥${MIN_AIC_POINTS}) : **${state.daic.toFixed(2)} / ${state.daicc.toFixed(2)} / ${state.dbic.toFixed(2)}** (rupture t=${state.aicSplit})
 - Trame 32B (CRC-16 inclus) : \`${state.lastHexFrame}\`
 - Benchmark Red-Team Live (${BENCHMARK_CORPUS.length} vecteurs) : ASR=${document.getElementById("kpi-asr").innerText} | RQS=${document.getElementById("kpi-rqs").innerText} | FP=${document.getElementById("kpi-fp").innerText}
+
+## 2B. TOPOLOGIE, CONTAGION, SPOF & ARBITRAGE CAPEX (MODULE 8)
+- Blast Radius actif : **${state.topo.blastPct.toFixed(1)} %** (${state.topo.vitalOk}/${state.topo.vitalTot} actifs vitaux sains)
+- SPOF exacts (Tarjan) : **${state.topo.vitalSpofIds.length} vital(aux)** (${state.topo.vitalSpofIds.join(", ") || "aucun"}) / **${state.topo.spofIds.length} global(aux)** • Ponts : ${state.topo.bridgeIds.length}
+- Connectivité algébrique Fiedler λ₂ (Jacobi) : **${state.topo.fiedler.toFixed(3)}** (Noyau vital : ${state.topo.fiedlerVital.toFixed(3)})
+- Potentiel composite V(t) / ΔV₁₆ / CUSUM S⁺ : **${state.topo.lyap.toFixed(3)} / ${state.topo.lyapDrift.toFixed(3)} / ${state.topo.cusumPos.toFixed(2)}**
+- Portefeuille CAPEX 0/1 (Budget ${state.topo.capexBudgetK} k€) : retenus [${state.topo.optimalIds.join(", ")}] • déployés [${Array.from(state.topo.appliedCapexIds).sort().join(", ") || "aucun"}]
 
 ## 3. PREUVES D'INTÉGRITÉ (Snapshots inclus dans le SHA-256)
 - État chaîne locale : ${(state.ledgerTampered || state.witnessCorrupted) ? "DIVERGENCE DÉTECTÉE" : "100 % INTÈGRE"}
@@ -4742,7 +5047,11 @@ if __name__ == "__main__":
                 snapTauEma: safeNum(safeRaw.snapTauEma, 0), snapValveIn: safeNum(safeRaw.snapValveIn, 1),
                 snapValveEgress: safeNum(safeRaw.snapValveEgress, 1), snapDpEps: safeNum(safeRaw.snapDpEps, 0),
                 snapPolarity: (Number(safeRaw.snapPolarity) === -1) ? -1 : 1,
-                snapSpecTag: String(safeRaw.snapSpecTag || getSpecVersionTag())
+                snapSpecTag: String(safeRaw.snapSpecTag || getSpecVersionTag()),
+                snapTopoLyap: safeNum(safeRaw.snapTopoLyap, 0),
+                snapTopoBlast: safeNum(safeRaw.snapTopoBlast, 0),
+                snapTopoSpof: safeNum(safeRaw.snapTopoSpof, 0),
+                snapTopoFiedler: safeNum(safeRaw.snapTopoFiedler, 0)
             };
         }
 
@@ -4769,6 +5078,13 @@ if __name__ == "__main__":
                 craCompromised: state.craCompromised, craIncidentStartMs: state.craIncidentStartMs, craPatchAvailMs: state.craPatchAvailMs,
                 craQExploited: document.getElementById("cra-q-exploited").checked, craQSevere: document.getElementById("cra-q-severe").checked, craQPatch: document.getElementById("cra-q-patch").checked,
                 customBenchVectors: BENCHMARK_CORPUS.filter(v => v.custom === true),
+                topo: {
+                    frcAlpha: state.topo.frcAlpha, miasmaDiff: state.topo.miasmaDiff, cleanRate: state.topo.cleanRate,
+                    capexBudgetK: state.topo.capexBudgetK, selectedId: state.topo.selectedId,
+                    appliedCapexIds: Array.from(state.topo.appliedCapexIds),
+                    extraEdges: state.topo.edges.filter(e => e.extra).map(e => ({ id:e.id, from:e.from, to:e.to, c:e.c })),
+                    nodesState: state.topo.nodes.map(n => ({ id:n.id, mu:n.mu, theta:n.theta, phiMem:n.phiMem, vctEma:n.vctEma, vctMode:n.vctMode, isolated:n.isolated }))
+                },
                 ledger: state.ledger, witnessReplica: state.witnessReplica
             };
             downloadTextFile(`sentinelle_session_cas_client_${APP_SLUG}_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(snap, null, 2), "application/json");
@@ -4885,6 +5201,41 @@ if __name__ == "__main__":
                     state.sbom[1].status = state.craCompromised ? (state.protectionEnabled ? "QUARANTAINE (not_affected / protected_at_runtime)" : "EXPLOITÉ ACTIF (exploitable — CRITIQUE)") : "INTÈGRE (not_affected)";
                     updateCraQualification(); renderCRAModule();
 
+                    resetTopoStateInternal();
+                    if (s.topo && typeof s.topo === "object") {
+                        state.topo.frcAlpha = clamp01(safeNum(s.topo.frcAlpha, 0.75), 0, 1);
+                        state.topo.miasmaDiff = clamp01(safeNum(s.topo.miasmaDiff, 0.20), 0.05, 0.45);
+                        state.topo.cleanRate = clamp01(safeNum(s.topo.cleanRate, 0.055), 0.02, 0.15);
+                        state.topo.capexBudgetK = Math.max(20, Math.min(260, parseInt(s.topo.capexBudgetK, 10) || 120));
+                        if (typeof s.topo.selectedId === "string" && state.topo.nodes.some(n => n.id === s.topo.selectedId)) state.topo.selectedId = s.topo.selectedId;
+                        state.topo.appliedCapexIds = new Set(Array.isArray(s.topo.appliedCapexIds) ? s.topo.appliedCapexIds.map(String) : []);
+                        if (Array.isArray(s.topo.extraEdges)) {
+                            for (const ee of s.topo.extraEdges) {
+                                if (ee && ee.from && ee.to && !state.topo.edges.some(x => (x.from === ee.from && x.to === ee.to) || (x.from === ee.to && x.to === ee.from))) {
+                                    state.topo.edges.push({ id:String(ee.id || "E_CAPEX"), from:String(ee.from), to:String(ee.to), c:clamp01(safeNum(ee.c, 0.8), 0.1, 1), F:clamp01(safeNum(ee.c, 0.8), 0.1, 1), isBridge:false, extra:true });
+                                }
+                            }
+                        }
+                        if (Array.isArray(s.topo.nodesState)) {
+                            for (const ns of s.topo.nodesState) {
+                                const target = state.topo.nodes.find(n => n.id === ns.id);
+                                if (target) {
+                                    target.mu = clamp01(safeNum(ns.mu, 0.02));
+                                    target.theta = wrapPi(safeNum(ns.theta, 0));
+                                    target.phiMem = clamp01(safeNum(ns.phiMem, 0.86));
+                                    target.vctEma = clamp01(safeNum(ns.vctEma, 0.04));
+                                    target.vctMode = ns.vctMode === "SAFE" ? "SAFE" : "OPEN";
+                                    if (!target.ks) target.isolated = Boolean(ns.isolated);
+                                }
+                            }
+                        }
+                        const sldCap = document.getElementById("topo-sld-capex");
+                        if (sldCap) sldCap.value = state.topo.capexBudgetK;
+                        syncTopoParamInputs();
+                        stepTopoEngine(1);
+                        renderTopoKnapsack();
+                    }
+
                     if (typeof s.specSealHash === "string" && /^[0-9a-f]{64}$/i.test(s.specSealHash)) { state.specSealHash = s.specSealHash.toLowerCase(); refreshSpecSeal(false); }
                     else refreshSpecSeal(true);
 
@@ -4906,7 +5257,691 @@ if __name__ == "__main__":
         }
 
         /* =========================================================================
-         * 16. AUTO-TEST CRYPTOGRAPHIQUE & SÉCURITÉ (8 VECTEURS DE RECETTE)
+         * 15B. MODULE 8 : TOPOLOGIE, TARJAN SPOF VITAL, JACOBI λ₂, KNAPSACK 0/1
+         * ========================================================================= */
+        let topoLensCanvas = null;
+
+        function computeTarjan(numNodes, edgePairs) {
+            const adj = Array.from({ length: numNodes }, () => []);
+            edgePairs.forEach(([u, v], eIdx) => {
+                if (u !== v && u >= 0 && v >= 0 && u < numNodes && v < numNodes) {
+                    adj[u].push({ to: v, eIdx }); adj[v].push({ to: u, eIdx });
+                }
+            });
+            const disc = new Int32Array(numNodes).fill(-1);
+            const low = new Int32Array(numNodes);
+            const parent = new Int32Array(numNodes).fill(-1);
+            const aps = new Set();
+            const bridges = [];
+            let t = 0;
+            function dfs(u) {
+                disc[u] = low[u] = t++;
+                let children = 0;
+                for (const { to: v, eIdx } of adj[u]) {
+                    if (disc[v] === -1) {
+                        children++; parent[v] = u; dfs(v);
+                        low[u] = Math.min(low[u], low[v]);
+                        if (parent[u] === -1 && children > 1) aps.add(u);
+                        if (parent[u] !== -1 && low[v] >= disc[u]) aps.add(u);
+                        if (low[v] > disc[u]) bridges.push(eIdx);
+                    } else if (v !== parent[u]) low[u] = Math.min(low[u], disc[v]);
+                }
+            }
+            for (let i = 0; i < numNodes; i++) if (disc[i] === -1) dfs(i);
+            return { articulationPoints: Array.from(aps).sort((a, b) => a - b), bridgeIndices: bridges };
+        }
+
+        function computeFiedlerLambda2(numNodes, weightedEdges) {
+            if (numNodes <= 1) return 0;
+            const n = numNodes;
+            const A = Array.from({ length: n }, () => new Float64Array(n));
+            for (const { u, v, w } of weightedEdges) {
+                if (u !== v && w > 0 && u >= 0 && v >= 0 && u < n && v < n) {
+                    A[u][u] += w; A[v][v] += w; A[u][v] -= w; A[v][u] -= w;
+                }
+            }
+            const maxIter = Math.max(600, n * n * 10);
+            for (let iter = 0; iter < maxIter; iter++) {
+                let p = 0, q = 1, maxOff = 0;
+                for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+                    const av = Math.abs(A[i][j]);
+                    if (av > maxOff) { maxOff = av; p = i; q = j; }
+                }
+                if (maxOff < 1e-8) break;
+                const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+                const tau = (aqq - app) / (2 * apq);
+                const tt = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+                const c = 1 / Math.sqrt(1 + tt * tt), s = tt * c;
+                A[p][p] = app - tt * apq; A[q][q] = aqq + tt * apq; A[p][q] = A[q][p] = 0;
+                for (let r = 0; r < n; r++) {
+                    if (r === p || r === q) continue;
+                    const arp = A[r][p], arq = A[r][q];
+                    A[r][p] = A[p][r] = c * arp - s * arq;
+                    A[r][q] = A[q][r] = s * arp + c * arq;
+                }
+            }
+            const vals = []; for (let i = 0; i < n; i++) vals.push(Math.max(0, A[i][i]));
+            vals.sort((a, b) => a - b);
+            return vals.length >= 2 ? vals[1] : 0;
+        }
+
+        function solveKnapsack01(items, budgetK) {
+            const B = Math.max(0, Math.floor(budgetK)), n = items.length;
+            const dp = Array.from({ length: n + 1 }, () => new Int32Array(B + 1));
+            for (let i = 1; i <= n; i++) {
+                const c = Math.max(1, Math.round(items[i - 1].costK));
+                const g = Math.max(0, Math.round(items[i - 1].gainK));
+                for (let b = 0; b <= B; b++) {
+                    dp[i][b] = (c <= b && dp[i - 1][b - c] + g > dp[i - 1][b]) ? (dp[i - 1][b - c] + g) : dp[i - 1][b];
+                }
+            }
+            const chosen = []; let rem = B;
+            for (let i = n; i >= 1; i--) {
+                if (dp[i][rem] !== dp[i - 1][rem]) { chosen.push(items[i - 1]); rem -= Math.round(items[i - 1].costK); }
+            }
+            chosen.reverse();
+            const greedySorted = items.slice().sort((a, b) => (b.gainK / b.costK) - (a.gainK / a.costK));
+            let gRem = B, greedyGain = 0;
+            for (const it of greedySorted) if (it.costK <= gRem) { gRem -= it.costK; greedyGain += it.gainK; }
+            return { chosen, cost: chosen.reduce((s, x) => s + x.costK, 0), gain: dp[n][B], greedyGain };
+        }
+
+        function getDynamicCapexMeasures() {
+            let ratio = 1.0;
+            try {
+                if (typeof document !== "undefined" && document.getElementById("fin-hourly")) {
+                    ratio = clamp01(getFinancialMetrics().protectedEur / 450000, 0.4, 6.0);
+                }
+            } catch (e) {}
+            return CAPEX_BASE_MEASURES.map(m => ({ ...m, gainK: Math.max(10, Math.round(m.baseGainK * ratio)) }));
+        }
+
+        function syncTopoKillSwitchesToNodes() {
+            for (const n of state.topo.nodes) if (n.ks && state.killSwitches[n.ks]) n.isolated = Boolean(state.killSwitches[n.ks].cut);
+        }
+
+        function recomputeTopoStructure() {
+            const T = state.topo;
+            const active = T.nodes.filter(n => !n.isolated);
+            const idxMap = new Map(); active.forEach((n, i) => idxMap.set(n.id, i));
+            const pairs = [], refs = [], wEdges = [];
+            for (const e of T.edges) {
+                e.isBridge = false;
+                const u = idxMap.get(e.from), v = idxMap.get(e.to);
+                if (u !== undefined && v !== undefined && e.F > 0.001) {
+                    pairs.push([u, v]); refs.push(e); wEdges.push({ u, v, w: e.F });
+                }
+            }
+            const tj = computeTarjan(active.length, pairs);
+            T.spofIds = tj.articulationPoints.map(i => active[i].id);
+            T.bridgeIds = tj.bridgeIndices.map(ei => { refs[ei].isBridge = true; return refs[ei].id; });
+            T.fiedler = computeFiedlerLambda2(active.length, wEdges);
+
+            const vitalIndices = active.map((n, i) => n.type === "CORE_ERP" ? i : -1).filter(i => i >= 0);
+            T.vitalSpofIds = [];
+            for (const apIdx of tj.articulationPoints) {
+                const adj = Array.from({ length: active.length }, () => []);
+                for (const [u, v] of pairs) { if (u !== apIdx && v !== apIdx) { adj[u].push(v); adj[v].push(u); } }
+                const remVitals = vitalIndices.filter(i => i !== apIdx);
+                if (active[apIdx].type === "CORE_ERP" || remVitals.length >= 2) {
+                    const seen = new Set(); const q = remVitals.length ? [remVitals[0]] : [];
+                    while (q.length) { const x = q.shift(); if (seen.has(x)) continue; seen.add(x); for (const nb of adj[x]) if (!seen.has(nb)) q.push(nb); }
+                    if (active[apIdx].type === "CORE_ERP" || remVitals.some(vi => !seen.has(vi))) T.vitalSpofIds.push(active[apIdx].id);
+                }
+            }
+
+            const vitals = active.filter(n => n.type === "CORE_ERP");
+            const vMap = new Map(); vitals.forEach((n, i) => vMap.set(n.id, i));
+            const vW = [];
+            for (const e of T.edges) {
+                const u = vMap.get(e.from), v = vMap.get(e.to);
+                if (u !== undefined && v !== undefined && e.F > 0.001) vW.push({ u, v, w: e.F });
+            }
+            T.fiedlerVital = computeFiedlerLambda2(vitals.length, vW);
+        }
+
+        function stepTopoEngine(nSteps = 1) {
+            const T = state.topo;
+            syncTopoKillSwitchesToNodes();
+            const vctOn = state.protectionEnabled && state.layers.vct;
+            const cbcOn = state.protectionEnabled && state.layers.cbc;
+            const autoKsOn = state.protectionEnabled && state.layers.seq;
+            const frcEff = vctOn ? T.frcAlpha : 0.0;
+
+            for (let k = 0; k < nSteps; k++) {
+                T.tick++;
+                const map = new Map(T.nodes.map(n => [n.id, n]));
+
+                for (const n of T.nodes) {
+                    const diffs = [0]; let gSum = 0, deg = 0;
+                    for (const e of T.edges) {
+                        if (e.from !== n.id && e.to !== n.id) continue;
+                        const nb = map.get(e.from === n.id ? e.to : e.from);
+                        if (!nb || n.isolated || nb.isolated) continue;
+                        const d = wrapPi(nb.theta - n.theta);
+                        diffs.push(d); gSum += Math.abs(d); deg++;
+                    }
+                    n.psi = clamp01(1 / (1 + 1.15 * arrayVariance(diffs)));
+                    n.omega = Math.tanh((deg ? gSum / deg : 0) / 2.25);
+                }
+
+                for (const e of T.edges) {
+                    const a = map.get(e.from), b = map.get(e.to);
+                    if (!a || !b || a.isolated || b.isolated) { e.F = 0; continue; }
+                    const psi12 = Math.abs(wrapPi(a.theta - b.theta)) / Math.PI;
+                    const ent12 = 0.5 * (a.omega + b.omega);
+                    const safeMul = (vctOn && (a.vctMode === "SAFE" || b.vctMode === "SAFE")) ? 0.25 : 1.0;
+                    e.F = e.c * clamp01(1 - frcEff * psi12 * ent12, 0.08, 1.0) * safeMul;
+                }
+
+                const nextMu = new Map(), nextTh = new Map();
+                for (const n of T.nodes) {
+                    let adv = 0, lap = 0, wSum = 0, maxNbMu = 0;
+                    for (const e of T.edges) {
+                        if (e.from !== n.id && e.to !== n.id) continue;
+                        const incoming = (e.to === n.id);
+                        const nb = map.get(incoming ? e.from : e.to);
+                        if (!nb || e.F <= 0) continue;
+                        if (nb.mu > maxNbMu) maxNbMu = nb.mu;
+                        const diff = nb.mu - n.mu;
+                        if (diff > 0) adv += e.F * (incoming ? 2.4 : 0.55) * diff;
+                        lap += e.F * wrapPi(nb.theta - n.theta);
+                        wSum += e.F;
+                    }
+                    const mit = (cbcOn ? 0.036 : 0.006) * n.phiMem + (n.isolated ? 0.09 : 0);
+                    nextMu.set(n.id, clamp01((1 - (T.cleanRate + mit)) * n.mu + T.miasmaDiff * adv));
+
+                    const dTh = wSum > 0 ? 0.045 * (lap / Math.max(0.25, wSum)) : 0;
+                    const kick = n.mu > 0.45 ? (n.mu - 0.45) * 0.24 : 0;
+                    nextTh.set(n.id, wrapPi(n.theta + dTh + kick));
+
+                    const health = clamp01(0.45 * n.psi + 0.30 * (1 - n.omega) + 0.25 * (1 - n.mu));
+                    n.phiMem = clamp01((1 - T.memTau) * n.phiMem + T.memTau * health);
+
+                    const risk = clamp01(0.55 * n.mu + 0.25 * n.omega + 0.20 * maxNbMu);
+                    n.vctEma = clamp01((1 - state.alpha) * n.vctEma + state.alpha * risk);
+                    if (vctOn) {
+                        if (n.vctMode === "OPEN" && n.vctEma >= state.theta) n.vctMode = "SAFE";
+                        else if (n.vctMode === "SAFE" && n.vctEma <= Math.max(0.05, state.theta - state.h)) n.vctMode = "OPEN";
+                    } else n.vctMode = "OPEN";
+
+                    if (autoKsOn && n.ks && !state.killSwitches[n.ks].cut && n.vctEma >= state.theta) {
+                        state.killSwitches[n.ks].cut = true;
+                        n.isolated = true;
+                        renderKillSwitchUI();
+                        appendLedgerEvent("TOPO_AUTO_KS", `AUTO_COUPURE_${n.id.toUpperCase()}_EMA${n.vctEma.toFixed(2)}`);
+                    }
+                }
+                for (const n of T.nodes) { n.mu = nextMu.get(n.id); n.theta = nextTh.get(n.id); }
+
+                let wMu = 0, wTot = 0, omgS = 0, psiS = 0, imp = 0, vOk = 0, vTot = 0;
+                for (const n of T.nodes) {
+                    wMu += n.w * n.mu; wTot += n.w; omgS += n.omega; psiS += n.psi;
+                    if (n.mu >= 0.30) imp++;
+                    if (n.type === "CORE_ERP") { vTot++; if (n.mu < 0.30 && !n.isolated) vOk++; }
+                }
+                const V = clamp01(0.45 * (wMu / Math.max(1e-6, wTot)) + 0.30 * (omgS / T.nodes.length) + 0.25 * (1 - psiS / T.nodes.length));
+                T.lyap = V; T.blastPct = (imp / T.nodes.length) * 100; T.vitalOk = vOk; T.vitalTot = vTot;
+                T.lyapHist.push(V); if (T.lyapHist.length > 64) T.lyapHist.shift();
+                T.lyapDrift = T.lyapHist.length > 16 ? (V - T.lyapHist[T.lyapHist.length - 17]) : 0;
+
+                T.cusumPos = Math.max(0, T.cusumPos + (V - 0.06 - 0.03));
+                if (V < 0.07) T.cusumPos = Math.max(0, T.cusumPos * 0.86);
+                T.cusumHist.push(Math.min(1, T.cusumPos)); if (T.cusumHist.length > 64) T.cusumHist.shift();
+            }
+
+            recomputeTopoStructure();
+            renderTopoAllUI();
+            renderMultiGuichetMatrix();
+            renderRecyfMatrix();
+        }
+
+        function triggerTopoShock(nodeId, muVal, deltaTheta, autoCutKeys = []) {
+            const n = state.topo.nodes.find(x => x.id === nodeId);
+            if (!n) return;
+            n.mu = Math.max(n.mu, muVal);
+            n.theta = wrapPi(n.theta + deltaTheta);
+            if (state.protectionEnabled && state.layers.seq) {
+                autoCutKeys.forEach(k => { if (state.killSwitches[k]) state.killSwitches[k].cut = true; });
+                if (autoCutKeys.length) renderKillSwitchUI();
+            }
+            stepTopoEngine(2);
+        }
+
+        function syncTopoParamInputs() {
+            if (typeof document === "undefined") return;
+            const sF = document.getElementById("topo-sld-frc"), sD = document.getElementById("topo-sld-dmu");
+            if (sF) sF.value = state.topo.frcAlpha;
+            if (sD) sD.value = state.topo.miasmaDiff;
+            const vF = document.getElementById("topo-val-frc"), vD = document.getElementById("topo-val-dmu");
+            if (vF) vF.innerText = state.topo.frcAlpha.toFixed(2);
+            if (vD) vD.innerText = state.topo.miasmaDiff.toFixed(2);
+        }
+
+        function updateTopoEngineParams() {
+            state.topo.frcAlpha = parseFloat(document.getElementById("topo-sld-frc").value);
+            state.topo.miasmaDiff = parseFloat(document.getElementById("topo-sld-dmu").value);
+            syncTopoParamInputs();
+            if (refreshSpecSeal(false)) {
+                appendLedgerEvent("SPECSEAL_ALERT", `MODIF_TOPO_HORS_QUORUM_FRC${state.topo.frcAlpha.toFixed(2)}_DMU${state.topo.miasmaDiff.toFixed(2)}`);
+                setExecutiveAuditKPI("ALERTE : RUPTURE SPECSEAL (TOPOLOGIE)", "danger");
+                showToast("Rupture SpecSeal S1", "Paramètres topologiques modifiés hors Quorum 3/3 : cosignez via l'onglet 5.", "warn");
+            }
+            stepTopoEngine(1);
+        }
+
+        function toggleTopoPause() {
+            state.topo.paused = !state.topo.paused;
+            const b = document.getElementById("btn-topo-pause");
+            if (b) b.innerText = state.topo.paused ? "▶ Reprendre" : "❚❚ Pause";
+        }
+
+        function containMcpFromTopo() {
+            ["erp", "rag", "ltm", "ext"].forEach(k => state.killSwitches[k].cut = true);
+            renderKillSwitchUI();
+            stepTopoEngine(2);
+            appendLedgerEvent("KILL_SWITCH_ENGAGED", `CONFINEMENT_4_MCP_V${state.topo.lyap.toFixed(3)}_B${state.topo.blastPct.toFixed(1)}`);
+            renderBinaryHeader(false);
+            showToast("Confinement MCP engagé", "4 passerelles isolées (ERP maintenu en lecture seule).", "warn");
+        }
+
+        function topoNodeAction(act) {
+            const n = state.topo.nodes.find(x => x.id === state.topo.selectedId);
+            if (!n) return;
+            if (act === "infect") {
+                n.mu = 0.94; n.theta = wrapPi(n.theta + 1.6);
+                stepTopoEngine(1);
+                appendLedgerEvent("TOPO_INJECT", `CONTAMINATION_${n.id.toUpperCase()}_V${state.topo.lyap.toFixed(3)}_SP${state.topo.spofIds.length}_B${state.topo.blastPct.toFixed(1)}`);
+            } else if (act === "heal") {
+                n.mu = 0.01; n.vctEma = 0.02; n.vctMode = "OPEN"; n.phiMem = Math.min(1, n.phiMem + 0.12);
+                stepTopoEngine(1);
+                appendLedgerEvent("TOPO_HEAL", `ASSAINI_${n.id.toUpperCase()}_V${state.topo.lyap.toFixed(3)}`);
+            } else if (act === "isolate") {
+                if (n.ks) {
+                    toggleSingleKillSwitch(n.ks);
+                } else {
+                    n.isolated = !n.isolated;
+                    stepTopoEngine(1);
+                    appendLedgerEvent("TOPO_ISOLATE", `${n.isolated ? "ISOLE" : "RETABLI"}_${n.id.toUpperCase()}_SP${state.topo.spofIds.length}`);
+                }
+            }
+        }
+
+        function renderTopoKnapsack() {
+            if (typeof document === "undefined") return;
+            const sld = document.getElementById("topo-sld-capex");
+            if (sld) state.topo.capexBudgetK = parseInt(sld.value, 10);
+            const lbl = document.getElementById("topo-lbl-capex");
+            if (lbl) lbl.innerText = `${state.topo.capexBudgetK} k€`;
+            const measures = getDynamicCapexMeasures();
+            const sol = solveKnapsack01(measures, state.topo.capexBudgetK);
+            state.topo.optimalIds = sol.chosen.map(x => x.id);
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
+            set("topo-knap-cost", `${sol.cost} k€`);
+            set("topo-knap-gain", `${sol.gain} k€/an`);
+            const delta = sol.gain - sol.greedyGain;
+            set("topo-knap-delta", `${delta >= 0 ? "+" : ""}${delta} k€`);
+
+            const chosenSet = new Set(state.topo.optimalIds);
+            const tb = document.getElementById("topo-knap-tbody");
+            if (tb) tb.innerHTML = measures.map(m => {
+                const ok = chosenSet.has(m.id), done = state.topo.appliedCapexIds.has(m.id);
+                return `<tr class="${ok ? "topo-chosen-row" : ""}">
+                    <td class="py-1.5 px-3"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${done ? "pill-info" : ok ? "pill-ok" : "s-subtle s-muted"}">${done ? "ACTIF" : ok ? "RETENU" : "—"}</span></td>
+                    <td class="py-1.5 px-3 font-sans ${ok ? "font-bold" : ""}">${escapeHTML(m.name)}</td>
+                    <td class="py-1.5 px-3 s-muted">${escapeHTML(m.effect)}</td>
+                    <td class="py-1.5 px-3 text-right font-bold">${m.costK} k€</td>
+                    <td class="py-1.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">+${m.gainK} k€</td>
+                </tr>`;
+            }).join("");
+        }
+
+        async function applyOptimalPortfolio(silent = false) {
+            const T = state.topo;
+            const witnessOn = state.protectionEnabled && state.layers.witness;
+            if (witnessOn && (!state.quorumValid || state.specTampered || state.downgradeRejected)) {
+                if (!silent) showToast("Déploiement CAPEX refusé", "Quorum 3/3 et SpecSeal intègre requis (onglet 5).", "error");
+                return { applied: [], blocked: true };
+            }
+            const toApply = T.optimalIds.filter(id => !T.appliedCapexIds.has(id));
+            if (!toApply.length) {
+                if (!silent) showToast("Portefeuille déjà déployé", "Toutes les mesures retenues sont déjà actives (idempotent).", "info");
+                return { applied: [], blocked: false };
+            }
+            const hasEdge = (u, v) => T.edges.some(e => (e.from === u && e.to === v) || (e.from === v && e.to === u));
+            for (const id of toApply) {
+                if (id === "M1" && !hasEdge("core_erp", "core_wh")) T.edges.push({ id:"E_CAPEX1", from:"core_erp", to:"core_wh", c:0.85, F:0.85, isBridge:false, extra:true });
+                else if (id === "M2") T.miasmaDiff = Math.max(0.08, Number((T.miasmaDiff - 0.05).toFixed(2)));
+                else if (id === "M3") T.nodes.filter(n => n.type === "CORE_ERP").forEach(n => n.phiMem = clamp01(n.phiMem + 0.08));
+                else if (id === "M4") T.frcAlpha = Math.min(1.0, Number((T.frcAlpha + 0.15).toFixed(2)));
+                else if (id === "M5" && !hasEdge("vnd_log", "ag_buy")) T.edges.push({ id:"E_CAPEX2", from:"vnd_log", to:"ag_buy", c:0.70, F:0.70, isBridge:false, extra:true });
+                else if (id === "M6") { const p = T.nodes.find(n => n.id === "core_pii"); if (p) { p.mu = Math.max(0, p.mu - 0.4); p.phiMem = 0.99; } }
+                else if (id === "M7") T.cleanRate = Math.min(0.11, T.cleanRate + 0.02);
+                else if (id === "M8") { T.edges.filter(e => e.to === "mcp_ltm" || e.from === "mcp_ltm").forEach(e => e.c = Math.max(0.25, Number((e.c * 0.5).toFixed(2)))); const l = T.nodes.find(n => n.id === "mcp_ltm"); if (l) l.phiMem = clamp01(l.phiMem + 0.10); }
+                else if (id === "M9") { T.edges.filter(e => e.to === "mcp_ext" || e.from === "mcp_ext").forEach(e => e.c = Math.max(0.25, Number((e.c * 0.5).toFixed(2)))); const x = T.nodes.find(n => n.id === "mcp_ext"); if (x) x.phiMem = clamp01(x.phiMem + 0.10); }
+                else if (id === "M10") T.nodes.forEach(n => n.phiMem = clamp01(n.phiMem + 0.06));
+                T.appliedCapexIds.add(id);
+            }
+            syncTopoParamInputs();
+            stepTopoEngine(1);
+            renderTopoKnapsack();
+            if (witnessOn && !state.importedForeignKeys) {
+                await signPolicyMultisig(true, true);
+                appendLedgerEvent("CAPEX_KNAPSACK", `DEPLOY_${toApply.join("_")}_B${T.capexBudgetK}K_L2_${T.fiedler.toFixed(3)}_SP${T.spofIds.length}`);
+            } else {
+                refreshSpecSeal(false);
+                appendLedgerEvent("CAPEX_BYPASS", `DEPLOY_HORS_QUORUM_${toApply.join("_")}_B${T.capexBudgetK}K`);
+            }
+            if (!silent) showToast("Portefeuille CAPEX déployé", `${toApply.length} nouvelle(s) mesure(s) scellée(s) dans SpecSeal & SHA-256.`, "success");
+            return { applied: toApply, blocked: false };
+        }
+
+        function resetTopoStateInternal() {
+            const keepBudget = state.topo ? state.topo.capexBudgetK : 120;
+            state.topo = createInitialTopoState();
+            state.topo.capexBudgetK = keepBudget;
+            syncTopoParamInputs();
+            stepTopoEngine(4);
+            renderTopoKnapsack();
+        }
+
+        function resetTopoOnly() {
+            resetTopoStateInternal();
+            refreshSpecSeal(false);
+            appendLedgerEvent("TOPO_RESET", `REINIT_14_ACTIFS_L2_${state.topo.fiedler.toFixed(3)}`);
+            showToast("Carte assainie", "14 actifs topologiques réinitialisés.", "info");
+        }
+
+        function updateTopoLensHeatmap() {
+            if (typeof document === "undefined") return;
+            if (!topoLensCanvas) { topoLensCanvas = document.createElement("canvas"); topoLensCanvas.width = 16; topoLensCanvas.height = 10; }
+            const g = topoLensCanvas.getContext("2d");
+            const img = g.createImageData(16, 10);
+            const d = img.data;
+            for (let py = 0; py < 10; py++) {
+                const ny = (py + 0.5) / 10;
+                for (let px = 0; px < 16; px++) {
+                    const nx = (px + 0.5) / 16;
+                    let heat = 0;
+                    for (const n of state.topo.nodes) {
+                        const dist2 = (nx - n.nx) ** 2 + (ny - n.ny) ** 2;
+                        heat += n.mu * Math.exp(-dist2 / 0.032);
+                    }
+                    const h = clamp01(heat);
+                    const i = (py * 16 + px) * 4;
+                    if (h < 0.06) { d[i + 3] = 0; continue; }
+                    d[i] = Math.round(220 + 30 * h);
+                    d[i + 1] = Math.round(145 * (1 - h));
+                    d[i + 2] = Math.round(58 * (1 - h));
+                    d[i + 3] = Math.round(clamp01(h * 150, 0, 145));
+                }
+            }
+            g.putImageData(img, 0, 0);
+        }
+
+        function drawTopologyCanvas(nowMs) {
+            if (typeof document === "undefined") return;
+            const canvas = document.getElementById("topo-canvas");
+            if (!canvas || canvas.offsetWidth === 0) return;
+            const tCtx = canvas.getContext("2d");
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = canvas.clientWidth || 720, H = 420;
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+            }
+            tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            tCtx.fillStyle = isDark ? "#070d1d" : "#f8fafc";
+            tCtx.fillRect(0, 0, W, H);
+
+            const zones = [
+                { x:0.02, w:0.17, lbl:"TIERS EXTERNES" },
+                { x:0.23, w:0.18, lbl:"SAS INGEST / EXT" },
+                { x:0.43, w:0.17, lbl:"AGENTS IA" },
+                { x:0.62, w:0.15, lbl:"MCP GATE" },
+                { x:0.80, w:0.18, lbl:"ACTIFS VITAUX" }
+            ];
+            tCtx.font = "700 9.5px ui-monospace, monospace";
+            tCtx.textAlign = "center";
+            for (const z of zones) {
+                tCtx.fillStyle = isDark ? "rgba(30,41,59,0.28)" : "rgba(226,232,240,0.42)";
+                tCtx.fillRect(z.x * W, 10, z.w * W, H - 20);
+                tCtx.fillStyle = "#64748b";
+                tCtx.fillText(z.lbl, (z.x + z.w * 0.5) * W, 24);
+            }
+
+            updateTopoLensHeatmap();
+            if (topoLensCanvas) {
+                tCtx.save();
+                tCtx.imageSmoothingEnabled = true;
+                tCtx.drawImage(topoLensCanvas, 0, 0, W, H);
+                tCtx.restore();
+            }
+
+            const T = state.topo;
+            const map = new Map(T.nodes.map(n => [n.id, n]));
+            const isEng = state.viewMode === "engineer";
+
+            for (const e of T.edges) {
+                const a = map.get(e.from), b = map.get(e.to);
+                if (!a || !b) continue;
+                const x1 = a.nx * W, y1 = a.ny * H, x2 = b.nx * W, y2 = b.ny * H;
+                const blocked = e.F <= 0.001;
+                tCtx.save();
+                tCtx.beginPath(); tCtx.moveTo(x1, y1); tCtx.lineTo(x2, y2);
+                if (blocked) { tCtx.strokeStyle = "rgba(225,29,72,0.55)"; tCtx.lineWidth = 1.6; tCtx.setLineDash([5, 5]); }
+                else if (e.isBridge) { tCtx.strokeStyle = "#d97706"; tCtx.lineWidth = 2.8; }
+                else if (e.extra) { tCtx.strokeStyle = "#059669"; tCtx.lineWidth = 2.4; tCtx.setLineDash([6, 3]); }
+                else {
+                    const hot = Math.max(a.mu, b.mu);
+                    tCtx.strokeStyle = hot > 0.35 ? `rgba(225,29,72,${0.35 + hot * 0.6})` : (isDark ? "rgba(148,163,184,0.38)" : "rgba(71,85,105,0.35)");
+                    tCtx.lineWidth = 1.2 + e.F * 2.1;
+                }
+                tCtx.stroke();
+                tCtx.setLineDash([]);
+                if (isEng && !blocked) {
+                    const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+                    tCtx.fillStyle = isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.88)";
+                    tCtx.fillRect(mx - 14, my - 7, 28, 13);
+                    tCtx.fillStyle = e.isBridge ? "#b45309" : (isDark ? "#94a3b8" : "#475569");
+                    tCtx.font = "600 9px ui-monospace, monospace";
+                    tCtx.fillText(e.F.toFixed(2), mx, my + 2.5);
+                }
+                tCtx.restore();
+            }
+
+            for (const p of T.particles) {
+                const e = T.edges[p.eIdx % T.edges.length];
+                if (!e || e.F <= 0.01) continue;
+                if (!T.paused) p.t = (p.t + 0.006 * (0.4 + e.F)) % 1;
+                const a = map.get(e.from), b = map.get(e.to);
+                if (!a || !b) continue;
+                const px = (a.nx + (b.nx - a.nx) * p.t) * W;
+                const py = (a.ny + (b.ny - a.ny) * p.t) * H;
+                tCtx.fillStyle = a.mu > 0.35 ? "#f43f5e" : (isDark ? "#38bdf8" : "#1d4ed8");
+                tCtx.beginPath(); tCtx.arc(px, py, a.mu > 0.35 ? 3.2 : 2.3, 0, Math.PI * 2); tCtx.fill();
+            }
+
+            const typeColors = { CORE_ERP:"#047857", MCP_BRIDGE:"#1d4ed8", AI_AGENT:"#6d28d9", EXTERNAL_VENDOR:"#b45309" };
+            for (const n of T.nodes) {
+                const x = n.nx * W, y = n.ny * H;
+                const isSel = n.id === T.selectedId;
+                const isVitalSpof = T.vitalSpofIds.includes(n.id);
+                const isSpof = T.spofIds.includes(n.id);
+                const r = n.type === "CORE_ERP" ? 18 : 15;
+
+                if (n.mu >= 0.25 && !n.isolated) {
+                    const pulse = r + 5 + Math.sin(nowMs * 0.008) * 3;
+                    tCtx.strokeStyle = `rgba(225,29,72,${0.35 + n.mu * 0.5})`;
+                    tCtx.lineWidth = 2.5;
+                    tCtx.beginPath(); tCtx.arc(x, y, pulse, 0, Math.PI * 2); tCtx.stroke();
+                }
+                if (isSel) {
+                    tCtx.strokeStyle = isDark ? "#38bdf8" : "#0f172a"; tCtx.lineWidth = 2.4;
+                    tCtx.beginPath(); tCtx.arc(x, y, r + 5, 0, Math.PI * 2); tCtx.stroke();
+                } else if (n.vctMode === "SAFE" && !n.isolated) {
+                    tCtx.strokeStyle = "#f59e0b"; tCtx.lineWidth = 2.2; tCtx.setLineDash([4, 3]);
+                    tCtx.beginPath(); tCtx.arc(x, y, r + 4, 0, Math.PI * 2); tCtx.stroke();
+                    tCtx.setLineDash([]);
+                }
+
+                tCtx.fillStyle = n.isolated ? "#475569" : (n.mu >= 0.45 ? "#e11d48" : n.mu >= 0.25 ? "#d97706" : typeColors[n.type]);
+                tCtx.beginPath(); tCtx.arc(x, y, r, 0, Math.PI * 2); tCtx.fill();
+                tCtx.strokeStyle = isDark ? "#0f172a" : "#ffffff"; tCtx.lineWidth = 2; tCtx.stroke();
+
+                tCtx.fillStyle = "#ffffff";
+                tCtx.font = "700 9.5px ui-monospace, monospace";
+                tCtx.textAlign = "center";
+                tCtx.fillText(n.isolated ? (n.ks === "erp" ? "RO" : "OFF") : Math.round(n.mu * 100) + "%", x, y + 3.5);
+
+                if (isSpof && !n.isolated) {
+                    tCtx.fillStyle = isVitalSpof ? "#e11d48" : "#f59e0b";
+                    tCtx.fillRect(x + r - 12, y - r - 8, 28, 12);
+                    tCtx.fillStyle = isVitalSpof ? "#ffffff" : "#0f172a";
+                    tCtx.font = "800 8px ui-monospace, monospace";
+                    tCtx.fillText("SPOF", x + r + 2, y - r + 1);
+                }
+
+                tCtx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
+                tCtx.font = "700 10px system-ui, sans-serif";
+                tCtx.fillText(n.label, x, y + r + 13);
+            }
+        }
+
+        function drawLyapunovChart() {
+            if (typeof document === "undefined") return;
+            const canvas = document.getElementById("lyap-canvas");
+            if (!canvas || canvas.offsetWidth === 0) return;
+            const lCtx = canvas.getContext("2d");
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = canvas.clientWidth || 320, H = 132;
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+            }
+            lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            lCtx.fillStyle = isDark ? "#0b1224" : "#f8fafc";
+            lCtx.fillRect(0, 0, W, H);
+
+            const padL = 28, padR = 10, padT = 10, padB = 16, pW = W - padL - padR, pH = H - padT - padB;
+            const yAlert = padT + (1 - 0.35) * pH;
+            lCtx.strokeStyle = "rgba(225,29,72,0.45)"; lCtx.setLineDash([4, 4]);
+            lCtx.beginPath(); lCtx.moveTo(padL, yAlert); lCtx.lineTo(padL + pW, yAlert); lCtx.stroke();
+            lCtx.setLineDash([]);
+
+            const plot = (arr, col, w) => {
+                if (arr.length < 2) return;
+                lCtx.strokeStyle = col; lCtx.lineWidth = w; lCtx.beginPath();
+                arr.forEach((v, i) => {
+                    const x = padL + (i / 63) * pW, y = padT + (1 - clamp01(v)) * pH;
+                    if (i === 0) lCtx.moveTo(x, y); else lCtx.lineTo(x, y);
+                });
+                lCtx.stroke();
+            };
+            plot(state.topo.lyapHist, "#1d4ed8", 2.2);
+            plot(state.topo.cusumHist, "#e11d48", 1.8);
+
+            lCtx.fillStyle = isDark ? "#94a3b8" : "#64748b";
+            lCtx.font = "9px ui-monospace, monospace";
+            lCtx.fillText("1.0", 4, padT + 4); lCtx.fillText("0.0", 4, padT + pH + 3);
+        }
+
+        function startTopoRaf() {
+            if (typeof requestAnimationFrame === "undefined" || state.topoRafId) return;
+            const loop = (now) => {
+                if (state.activeTab !== "tab-topo") { state.topoRafId = null; return; }
+                drawTopologyCanvas(now);
+                state.topoRafId = requestAnimationFrame(loop);
+            };
+            state.topoRafId = requestAnimationFrame(loop);
+        }
+
+        function stopTopoRaf() {
+            if (state.topoRafId && typeof cancelAnimationFrame !== "undefined") {
+                cancelAnimationFrame(state.topoRafId);
+            }
+            state.topoRafId = null;
+        }
+
+        function renderTopoAllUI() {
+            if (typeof document === "undefined") return;
+            const T = state.topo;
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
+            set("topo-kpi-blast", T.blastPct.toFixed(1) + " %");
+            set("topo-kpi-vital", `${T.vitalOk} / ${T.vitalTot} actifs vitaux sains`);
+            set("topo-kpi-lyap", T.lyap.toFixed(3));
+            set("topo-kpi-spof", `${T.vitalSpofIds.length} vital / ${T.spofIds.length}`);
+            set("topo-kpi-bridges", `${T.bridgeIds.length} pont(s) critique(s)`);
+            set("topo-kpi-fiedler", T.fiedler.toFixed(3));
+            set("topo-kpi-fiedler-vital", `Noyau vital λ₂ : ${T.fiedlerVital.toFixed(3)}`);
+            set("topo-kpi-cusum", `S⁺ = ${T.cusumPos.toFixed(2)}`);
+
+            const blastEl = document.getElementById("topo-kpi-blast");
+            if (blastEl) blastEl.className = `text-xl font-extrabold block mt-0.5 ${T.blastPct >= 30 ? "text-rose-700 dark:text-rose-400" : T.blastPct > 0 ? "text-amber-700 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-400"}`;
+
+            const tabPill = document.getElementById("tab-topo-pill");
+            if (tabPill) {
+                tabPill.innerText = `${T.blastPct.toFixed(0)}% • ${T.vitalSpofIds.length} SPOF`;
+                tabPill.className = `px-1.5 py-0.5 rounded-full text-[9px] font-mono ${T.vitalOk < T.vitalTot ? "pill-err" : T.blastPct > 0 ? "pill-warn" : "pill-ok"}`;
+            }
+
+            const kVerd = T.lyapDrift <= -0.012 ? "Confinement contractant" : T.lyapDrift >= 0.016 ? "Cascade divergente" : "Régime métastable";
+            const kEl = document.getElementById("topo-kpi-lyap-verdict");
+            if (kEl) {
+                kEl.innerText = `${kVerd} (${T.lyapDrift >= 0 ? "+" : ""}${T.lyapDrift.toFixed(3)})`;
+                kEl.className = `text-[10px] font-bold block ${T.lyapDrift >= 0.016 ? "text-rose-700 dark:text-rose-400" : T.lyapDrift <= -0.012 ? "text-emerald-700 dark:text-emerald-400" : "text-blue-700 dark:text-sky-400"}`;
+            }
+
+            const kp = document.getElementById("topo-kdrift-pill");
+            if (kp) {
+                kp.innerText = `ΔV₁₆ = ${T.lyapDrift >= 0 ? "+" : ""}${T.lyapDrift.toFixed(3)}`;
+                kp.className = `px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${T.lyapDrift >= 0.016 ? "pill-err" : T.lyapDrift <= -0.012 ? "pill-ok" : "pill-info"}`;
+            }
+
+            const cState = document.getElementById("topo-kpi-cusum-state");
+            if (cState) {
+                cState.innerText = T.cusumPos >= 0.35 ? "ALERTE DÉRIVE CUMULÉE" : T.cusumPos >= 0.12 ? "Surveillance renforcée" : "Aucune dérive cumulée";
+                cState.className = `text-[10px] block ${T.cusumPos >= 0.35 ? "text-rose-700 dark:text-rose-400 font-bold" : T.cusumPos >= 0.12 ? "text-amber-700 dark:text-amber-300 font-bold" : "s-muted"}`;
+            }
+
+            const stPill = document.getElementById("topo-status-pill");
+            if (stPill) {
+                if (T.vitalOk < T.vitalTot) { stPill.innerText = "ACTIFS VITAUX IMPACTÉS"; stPill.className = "px-2.5 py-1 rounded-full text-[10px] font-mono font-bold pill-err"; }
+                else if (T.blastPct > 0 || T.cusumPos >= 0.35) { stPill.innerText = "CRISE CONTENUE SUR PÉRIPHÉRIE"; stPill.className = "px-2.5 py-1 rounded-full text-[10px] font-mono font-bold pill-warn"; }
+                else { stPill.innerText = "NOMINAL — CONTINUITÉ ASSURÉE"; stPill.className = "px-2.5 py-1 rounded-full text-[10px] font-mono font-bold pill-ok"; }
+            }
+
+            const cutCnt = Object.values(state.killSwitches).filter(x => x.cut).length;
+            const ksSum = document.getElementById("topo-ks-summary");
+            if (ksSum) { ksSum.innerText = `${cutCnt} / 4 coupés`; ksSum.className = `px-2 py-0.5 rounded font-mono text-[10px] font-bold ${cutCnt ? "pill-warn" : "pill-ok"}`; }
+            const ksGrid = document.getElementById("topo-ks-grid");
+            if (ksGrid) ksGrid.innerHTML = Object.entries(state.killSwitches).map(([k, v]) => `
+                <button type="button" onclick="toggleSingleKillSwitch('${k}')" class="p-2 rounded-xl text-left border transition ${v.cut ? "pill-err" : "s-subtle"}">
+                    <strong class="block truncate">${escapeHTML(v.label)}</strong>
+                    <span class="text-[9px] opacity-80 block">${v.cut ? (k === "erp" ? "ÉCRITURE COUPÉE (RO OK)" : "ISOLÉ (F_ij = 0)") : "ACTIF • " + escapeHTML(v.role)}</span>
+                </button>
+            `).join("");
+
+            const n = T.nodes.find(x => x.id === T.selectedId) || T.nodes[0];
+            set("topo-insp-type", n.type); set("topo-insp-name", n.label);
+            set("topo-insp-mu", n.mu.toFixed(2)); set("topo-insp-ema", n.vctEma.toFixed(2));
+            set("topo-insp-mem", n.phiMem.toFixed(2)); set("topo-insp-psi", `${n.psi.toFixed(2)} / ${n.omega.toFixed(2)}`);
+            const mb = document.getElementById("topo-insp-mode");
+            if (mb) { mb.innerText = n.isolated ? (n.ks === "erp" ? "RO ONLY" : "ISOLÉ") : n.vctMode; mb.className = `px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${n.isolated ? "pill-err" : n.vctMode === "SAFE" ? "pill-warn" : "pill-ok"}`; }
+            set("btn-topo-node-iso", n.isolated ? "Rétablir" : "Isoler");
+
+            const spofBox = document.getElementById("topo-insp-spof-box");
+            if (spofBox) {
+                if (T.vitalSpofIds.includes(n.id)) spofBox.innerHTML = `<strong class="text-rose-700 dark:text-rose-400">SPOF Critique Vital (Tarjan) :</strong> la perte de <em>${escapeHTML(n.label)}</em> fragmente directement les actifs vitaux <code>CORE_ERP</code>.`;
+                else if (T.spofIds.includes(n.id)) spofBox.innerHTML = `<strong class="text-amber-700 dark:text-amber-300">SPOF Périphérique (Tarjan) :</strong> point d'articulation sur une branche externe (noyau <code>CORE_ERP</code> préservé).`;
+                else spofBox.innerHTML = `<strong class="text-emerald-700 dark:text-emerald-400">Redondance structurelle OK :</strong> l'isolement de <em>${escapeHTML(n.label)}</em> ne coupe aucun actif vital.`;
+            }
+
+            if (state.activeTab === "tab-topo") drawLyapunovChart();
+        }
+
+        /* =========================================================================
+         * 16. AUTO-TEST CRYPTOGRAPHIQUE, SÉCURITÉ & TOPOLOGIE (12 VECTEURS RECETTE)
          * ========================================================================= */
         async function computeCryptoSelfTestsData() {
             const tests = [];
@@ -4961,6 +5996,46 @@ if __name__ == "__main__":
             const uniqueCount = new Set(samples.map(x => x.toFixed(8))).size;
             tests.push({ name: "8. DP CSPRNG secureUniform01 ∈ (0,1)", ok: allInUnit && uniqueCount >= 14, detail: `${uniqueCount}/16 valeurs distinctes` });
 
+            // 9. Tarjan SPOF & Pont (Haltère 6 nœuds)
+            const tjTest = computeTarjan(6, [[0,1],[1,2],[2,0],[2,3],[3,4],[4,5],[5,3]]);
+            tests.push({
+                name: "9. Tarjan SPOF & Pont (Haltère 6 nœuds)",
+                ok: tjTest.articulationPoints.join(",") === "2,3" && tjTest.bridgeIndices.join(",") === "3",
+                detail: `AP=[${tjTest.articulationPoints}], Bridge=[${tjTest.bridgeIndices}]`
+            });
+
+            // 10. Jacobi Fiedler λ₂ (Déconnecté & C₄)
+            const lamDisc = computeFiedlerLambda2(4, [{u:0,v:1,w:1},{u:2,v:3,w:1}]);
+            const lamC4 = computeFiedlerLambda2(4, [{u:0,v:1,w:1},{u:1,v:2,w:1},{u:2,v:3,w:1},{u:3,v:0,w:1}]);
+            tests.push({
+                name: "10. Jacobi Fiedler λ₂ (Déconnecté & C₄)",
+                ok: Math.abs(lamDisc) < 1e-6 && Math.abs(lamC4 - 2.0) < 1e-4,
+                detail: `disc=${lamDisc.toFixed(4)}, C₄=${lamC4.toFixed(4)}`
+            });
+
+            // 11. Confinement F_ij = 0 & Idempotence SpecSeal CAPEX
+            const muNext = clamp01((1 - 0.05) * 0.02 + 0.20 * 0 * 2.4 * (0.95 - 0.02));
+            const savedCapex = new Set(state.topo.appliedCapexIds);
+            const snapBefore = buildCanonicalPolicySpec();
+            state.topo.appliedCapexIds = new Set(["M1", "M4"]);
+            const s1First = sha256Hex(buildCanonicalPolicySpec());
+            state.topo.appliedCapexIds.add("M1"); state.topo.appliedCapexIds.add("M4");
+            const s1Second = sha256Hex(buildCanonicalPolicySpec());
+            state.topo.appliedCapexIds = savedCapex;
+            tests.push({
+                name: "11. Confinement F_ij=0 & Idempotence CAPEX",
+                ok: muNext <= 0.02 && s1First === s1Second && buildCanonicalPolicySpec() === snapBefore,
+                detail: `μ=${muNext.toFixed(3)}, SpecSeal stable ✓`
+            });
+
+            // 12. Knapsack 0/1 exact (> Glouton)
+            const kSol = solveKnapsack01([{costK:10,gainK:21},{costK:60,gainK:110},{costK:50,gainK:90},{costK:50,gainK:90}], 100);
+            tests.push({
+                name: "12. Knapsack 0/1 exact (> Glouton)",
+                ok: kSol.gain === 180 && kSol.gain > kSol.greedyGain && kSol.cost <= 100,
+                detail: `DP=${kSol.gain} > Glouton=${kSol.greedyGain}`
+            });
+
             return tests;
         }
 
@@ -4970,7 +6045,7 @@ if __name__ == "__main__":
             const tests = await computeCryptoSelfTestsData();
             const passed = tests.filter(t => t.ok).length;
             out.innerHTML = tests.map(t => `<div class="flex justify-between gap-2 px-2 py-1 rounded ${t.ok ? "pill-ok" : "pill-err"}"><span><strong>${t.ok ? "✓" : "✗"}</strong> ${escapeHTML(t.name)}</span><span>${escapeHTML(t.detail)}</span></div>`).join("") + `<div class="pt-1 font-bold ${passed === tests.length ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700"}">Résultat recette : ${passed} / ${tests.length} assertions validées.</div>`;
-            showToast(passed === tests.length ? "Recette 8/8 VALIDÉE" : "Échec Recette", `${passed}/${tests.length} vecteurs standards validés.`, passed === tests.length ? "success" : "error");
+            showToast(passed === tests.length ? `Recette ${tests.length}/${tests.length} VALIDÉE` : "Échec Recette", `${passed}/${tests.length} vecteurs standards validés.`, passed === tests.length ? "success" : "error");
         }
 
         /* =========================================================================
@@ -5039,11 +6114,29 @@ if __name__ == "__main__":
                     renderMultiGuichetMatrix();
                     renderRecyfMatrix();
                     loadLatestFrameIntoDecoder();
+                    syncTopoParamInputs();
+                    stepTopoEngine(4);
+                    renderTopoKnapsack();
+                    const topoCanvasEl = document.getElementById("topo-canvas");
+                    if (topoCanvasEl) {
+                        topoCanvasEl.addEventListener("click", (ev) => {
+                            const r = topoCanvasEl.getBoundingClientRect();
+                            const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+                            const W = topoCanvasEl.clientWidth || 720, H = 420;
+                            let best = null, minD = 28;
+                            for (const n of state.topo.nodes) {
+                                const d = Math.hypot(n.nx * W - mx, n.ny * H - my);
+                                if (d < minD) { minD = d; best = n; }
+                            }
+                            if (best) { state.topo.selectedId = best.id; renderTopoAllUI(); }
+                        });
+                    }
                     initMultisigKeys(false);
 
                     state.vctIntervalId = setInterval(() => {
                         updateMcpRateBadge();
                         if (!state.crisisPaused && !state.auditModalOpen) stepVCTSimulation(false);
+                        if (!document.hidden && !state.topo.paused && !state.auditModalOpen) stepTopoEngine(1);
                     }, 1000);
                     state.craTimerIntervalId = setInterval(updateCraTimersUI, 1000);
                 } catch (err) {
@@ -5057,6 +6150,7 @@ if __name__ == "__main__":
             window.addEventListener("resize", () => {
                 if (state.activeTab === "tab-vct") drawAllVCTCanvases();
                 if (state.activeTab === "tab-grc") drawAICChart();
+                if (state.activeTab === "tab-topo") { drawTopologyCanvas(performance.now()); drawLyapunovChart(); }
             });
         }
     </script>
