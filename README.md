@@ -1,11 +1,24 @@
 # SENTINELLE GRC & OPS — v7.0.0 (Module 8 Topologie SPOF & CAPEX, Air-Gapped, RFC 6962 & Recette 12/12)
 
-> **Démonstrateur interactif 100 % autonome (zéro CDN externe, CSP stricte `default-src 'none'`) de gouvernance déterministe pour agents IA et flux critiques : 8 modules intégrés réunissant banc Red-Team réel (36+ vecteurs, ablation VCT / COR / CBC / Séq mesurable), Multisig WebCrypto `ECDSA P-256` (3/3) *fail-closed* anti-downgrade strict (`crypto_mode` scellé), `SpecSeal` en JSON canonique trié, `COR` durci (`\p{Cf}`, anti-Zalgo, double passe Base64/Hex), Sas `CBC`, VCT bidirectionnel ($\pi = \pm 1$, $\text{EMA} \pm h$), pare-feu `MCP` JSON-RPC 2.0 (jeton hors-LLM anti-*Confused Deputy*, garde **Anti-EAO** `CERTFR-2026-CTI-011`, anti-rejeu P6), *Kill-Switch* ciblé écriture seule, Module 8 Topologie & Résilience (carte de contagion 60 FPS sur 14 actifs, SPOF exacts **Tarjan** vitaux vs périphériques, connectivité algébrique **Fiedler $\lambda_2$** par Jacobi, détecteur **CUSUM $S^+$** et optimiseur budgétaire **Sac à dos 0/1 CAPEX** idempotent indexé COMEX & soumis au Quorum 3/3), profil Banque / Assurance **DORA** & matrice **Multi-Guichets** (ANSSI / ACPR / ENISA / CNIL), 5 scénarios de crise couplés (dont Facture PDF piégée), statistiques réelles $\text{RSS} / \Delta\text{AIC} / \Delta\text{AICc} / \Delta\text{BIC}$ ($n \ge 8$), bruit $(\varepsilon, \delta)\text{-DP}$ CSPRNG (`Laplace` / `Box-Muller`), Arbre de Merkle **RFC 6962-style** (`LEAF:`/`NODE:`, anti-CVE-2012-2459) + export `proof.json`, trame binaire **32 octets (`0x60`, `CRC-16` inclus)**, export `CycloneDX v1.7` VEX strict, recette **12/12**, synthèse PDF COMEX (`@media print`) et vérificateur Python autonome `verify_sentinelle_audit.py`.**
+> **Spécification exécutable & vitrine interactive 100 % autonome (zéro CDN externe, CSP stricte `default-src 'none'`) de gouvernance déterministe pour agents IA et flux critiques.**
+>
+> **Note d'architecture & portabilité Rust :** Ce fichier HTML unique est conçu comme un **banc d'essai visuel et exécutable** permettant à un COMEX, un RSSI ou un architecte de manipuler le concept en direct sans aucune installation. Il ne vise pas à remplacer un proxy de production en JavaScript : l'ensemble des briques algorithmiques sous-jacentes (trame binaire fixe 32 octets Big-Endian + `CRC-16`, valve continue `VCT` à lissage EMA et hystérésis $\pm h$, détection exacte des SPOF par **Tarjan**, connectivité algébrique **Fiedler $\lambda_2$** par Jacobi, détecteurs **CUSUM $S^+$** et $\Delta\text{AICc}$, optimisation budgétaire **Sac à dos 0/1 CAPEX**, chaîne `SHA-256`, Arbre de Merkle **RFC 6962-style** et multisignature `ECDSA P-256`) sont purement déterministes, sans dépendance lourde et pensées pour être **portées directement dans un noyau ou un proxy Rust**.
 
 * **Démo Live Interactive :** <https://genius-activity-1.github.io/sentinelle-grc-ops/>
 * **Dépôt GitHub :** `https://github.com/genius-activity-1/sentinelle-grc-ops`
 * **Architecture de référence :** *Losange Cognitif* (`ARCH-LOSANGE-V4.2` — Pôles `C1 / L1 / S1 / M1 / R1` + Couche Topologique `T1`)
-* **Auteur :** Richard Morin — Licence Apache 2.0
+* **Auteur :** Richard Morin (Direction des Opérations, Projets Critiques & QSE) — **Licence Apache 2.0**
+
+---
+
+## Vue d'ensemble des 8 Modules Intégrés
+
+Le démonstrateur réunit en un seul fichier autonome :
+* **Contrôle hors-modèle & Red-Team :** banc Red-Team réel (36+ vecteurs, ablation VCT / COR / CBC / Séq mesurable), `COR` durci (`\p{Cf}`, anti-Zalgo, double passe Base64/Hex), Sas `CBC`, valve `VCT` bidirectionnelle ($\pi = \pm 1$, $\text{EMA} \pm h$).
+* **Sécurité MCP & Anti-EAO :** pare-feu `MCP` JSON-RPC 2.0 (jeton hors-LLM anti-*Confused Deputy*, garde **Anti-EAO** `CERTFR-2026-CTI-011`, anti-rejeu P6), *Kill-Switch* ciblé écriture seule (ERP maintenu en lecture seule).
+* **Module 8 Topologie & Résilience :** carte de contagion 60 FPS sur 14 actifs, SPOF exacts **Tarjan** vitaux vs périphériques, connectivité algébrique **Fiedler $\lambda_2$** par Jacobi, détecteur **CUSUM $S^+$** et optimiseur budgétaire **Sac à dos 0/1 CAPEX** idempotent indexé COMEX & soumis au Quorum 3/3.
+* **Gouvernance, Cryptographie & Audit :** Multisig WebCrypto `ECDSA P-256` (3/3) *fail-closed* anti-downgrade strict (`crypto_mode` scellé), `SpecSeal` en JSON canonique trié, Arbre de Merkle **RFC 6962-style** (`LEAF:`/`NODE:`, anti-CVE-2012-2459) + export `proof.json`, trame binaire **32 octets (`0x60`, `CRC-16` inclus)**, bruit $(\varepsilon, \delta)\text{-DP}$ CSPRNG (`Laplace` / `Box-Muller`).
+* **Conformité & Crise :** profil Banque / Assurance **DORA** & matrice **Multi-Guichets** (ANSSI / ACPR / ENISA / CNIL), 5 scénarios de crise couplés (dont Facture PDF piégée), statistiques réelles $\text{RSS} / \Delta\text{AIC} / \Delta\text{AICc} / \Delta\text{BIC}$ ($n \ge 8$), export `CycloneDX v1.7` VEX strict, recette **12/12**, synthèse PDF COMEX (`@media print`) et vérificateur Python autonome `verify_sentinelle_audit.py`.
 
 ---
 
@@ -167,6 +180,8 @@ Le workflow **`.github/workflows/ci.yml`** exécute automatiquement à chaque `p
 * **v6.0.2 / v6.0.1 / v6.0 (26 décembre 2026) :** Refonte claire institutionnelle, banc Red-Team live (34 vecteurs), Multisig `ECDSA P-256`, `SpecSeal`, pare-feu `MCP`, Arbre de Merkle, protocole **32B (`0x60`) + `CRC-16`**, CRA (`AEV` / `SI`) + `SIM-CRA-2026-001`, Duel *Split-Screen* et `verify_sentinelle_audit.py`.
 * **v5.2 / v5.1 / v5.0 (décembre 2026) :** Ablation 5 couches, Sas `CBC`, VCT bidirectionnel, garde `LTM`, Double Rail $\varepsilon\text{-DP}$, anti-rejeu P6, bascule Dirigeant/Ingénieur, mode Crash-Test et module CRA.
 
+---
+
 ## Licence
 
-Distribué sous licence **Apache 2.0**.
+Distribué sous licence **Apache 2.0** (voir le fichier `LICENSE`). Les contributions, réutilisations et portages (notamment vers un noyau ou proxy **Rust**) sont autorisés dans le respect des clauses d'attribution, de traçabilité des modifications et de protection du nom/de la marque prévues par la licence Apache 2.0.
